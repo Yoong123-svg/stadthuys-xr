@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Stadthuys XR — Melaka Heritage AR</title>
+
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; color: #fff; }
+
+    #cameraFeed {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      object-fit: cover; z-index: 1; display: none;
+    }
+
+    /* Top Mode Switcher */
+    .hud-top {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 999; display: flex; gap: 6px; align-items: center;
+      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(10px);
+      padding: 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .mode-btn {
+      border: none; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: transparent; color: #cbd5e1; transition: 0.2s;
+    }
+    .mode-btn.active { background: #dc2626; color: #fff; }
+
+    /* View Containers */
+    .view-panel { width: 100vw; height: 100vh; position: relative; z-index: 2; }
+    .hidden { display: none !important; }
+    model-viewer {
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      --poster-color: transparent;
+    }
+    model-viewer.ar-camera-active { background: transparent !important; }
+
+    /* Scanner Target Reticle Overlay */
+    #scanOverlay {
+      position: fixed; inset: 0; z-index: 10; pointer-events: none;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .reticle {
+      width: 220px; height: 220px; border: 3px dashed rgba(248, 113, 113, 0.85);
+      border-radius: 24px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      transition: all 0.25s ease;
+    }
+    .reticle.detected {
+      border: 3px solid #22c55e; box-shadow: 0 0 24px rgba(34, 197, 94, 0.6);
+    }
+    .scan-hint {
+      margin-top: 16px; background: rgba(15, 23, 42, 0.88);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    #rescanBtn {
+      pointer-events: auto; margin-top: 10px; display: none;
+      background: rgba(15, 23, 42, 0.9); color: #fbbf24;
+      border: 1px solid #fbbf24; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Historical Info Card */
+    .info-card {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      width: min(92vw, 440px); z-index: 998;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
+      padding: 14px 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .info-card.locked-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 20px); }
+    .info-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 3px 8px; border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2); color: #fbbf24; margin-bottom: 6px;
+    }
+    .info-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .info-desc { font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+
+    /* Bottom Era Switcher */
+    .hud-bottom {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 999; display: flex; gap: 8px; width: min(94vw, 440px); justify-content: center;
+      background: rgba(15, 23, 42, 0.9); padding: 8px;
+      border-radius: 14px; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .era-btn {
+      flex: 1; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06);
+      color: #fff; padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .era-btn.active { background: #f59e0b; color: #000; font-weight: 700; border-color: #f59e0b; }
+  </style>
+</head>
+<body>
+
+  <video id="cameraFeed" autoplay playsinline muted></video>
+  <canvas id="colorCanvas" width="64" height="64" style="display:none;"></canvas>
+
+  <!-- Mode Switcher -->
+  <div class="hud-top">
+    <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Explore</button>
+    <button id="btnScan" class="mode-btn" onclick="switchMode('scan')">2. Scan Building / Red AR</button>
+  </div>
+
+  <!-- Scanner Target Reticle -->
+  <div id="scanOverlay">
+    <div class="reticle" id="reticleBox"></div>
+    <div class="scan-hint" id="scanHint">Point camera at Stadthuys (any angle) or Red facade...</div>
+    <button id="rescanBtn" onclick="resetScanner()">↻ Scan Again</button>
+  </div>
+
+  <!-- 3D Model Viewer -->
+  <div class="view-panel" id="viewerPanel">
+    <model-viewer
+      id="stadthuysMV"
+      src="./stadthuys.glb"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      camera-controls
+      auto-rotate
+      shadow-intensity="1"
+      exposure="1.1"
+      camera-orbit="0deg 75deg auto"
+      alt="3D Reconstruction of The Stadthuys Melaka">
+    </model-viewer>
+  </div>
+
+  <!-- Multi-Angle MindAR Container (Auto-used when targets.mind exists) -->
+  <div id="mindarContainer" class="view-panel hidden"></div>
+
+  <!-- Historical Information Card -->
+  <div class="info-card" id="infoCard">
+    <div class="info-badge" id="eraBadge">Present Day • UNESCO World Heritage Site</div>
+    <div class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</div>
+    <div class="info-desc" id="eraDesc">
+      Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Today it features its iconic crimson-red facade and houses the Museum of History and Ethnography.
+    </div>
+  </div>
+
+  <!-- Era Switcher -->
+  <div class="hud-bottom" id="eraBar">
+    <button class="era-btn" onclick="setEra('1650', this)">1650 Dutch</button>
+    <button class="era-btn" onclick="setEra('1820', this)">1820 British</button>
+    <button class="era-btn active" onclick="setEra('present', this)">Present Red</button>
+  </div>
+
+  <script>
+    let activeStream = null;
+    let scanInterval = null;
+    let isLockedOn = false;
+    let redFrames = 0;
+    let currentEra = 'present';
+
+    const mv = document.getElementById('stadthuysMV');
+    const video = document.getElementById('cameraFeed');
+    const canvas = document.getElementById('colorCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const originalColors = new Map();
+    const aframeOriginalColors = new WeakMap();
+
+    // Save original Blender material colors on load (<model-viewer>)
+    mv.addEventListener('load', () => {
+      originalColors.clear();
+      if (mv.model && mv.model.materials) {
+        mv.model.materials.forEach((mat, index) => {
+          originalColors.set(index, [...mat.pbrMetallicRoughness.baseColorFactor]);
+        });
+      }
+      applyEraToModelViewer(currentEra);
+    });
+
+    const ERA_DATA = {
+      '1650': {
+        badge: '1650 • Dutch Colonial Era',
+        title: 'Original White Lime-Plaster Residence',
+        desc: 'Built in 1650 as the official residence of the Dutch Governor and Deputy Governor, The Stadthuys originally featured a bright white lime-plaster facade with heavy hardwood louvered shutters.',
+        tint: [0.96, 0.95, 0.91, 1.0],
+        hex: '#f5f2e8'
+      },
+      '1820': {
+        badge: '1820s • British Colonial Transition',
+        title: 'Ochre & Red Laterite Repainting',
+        desc: 'Following the Anglo-Dutch Treaty of 1824, British administrators converted the complex into administrative offices and the Malacca Free School, repainting the exterior in warm ochre-red tones.',
+        tint: [0.82, 0.52, 0.34, 1.0],
+        hex: '#d18557'
+      },
+      'present': {
+        badge: 'Present Day • UNESCO World Heritage Site',
+        title: 'Iconic Crimson-Red Stadthuys',
+        desc: 'Preserved under PERZIM as a centerpiece of Melaka’s UNESCO World Heritage zone, its signature crimson-red walls attract millions of international and local visitors annually.',
+        tint: null,
+        hex: null
+      }
+    };
+
+    async function switchMode(mode) {
+      const btn3D = document.getElementById('btn3D');
+      const btnScan = document.getElementById('btnScan');
+      const scanOverlay = document.getElementById('scanOverlay');
+      const infoCard = document.getElementById('infoCard');
+      const eraBar = document.getElementById('eraBar');
+      const mindarDiv = document.getElementById('mindarContainer');
+      const viewerPanel = document.getElementById('viewerPanel');
+
+      if (mode === 'scan') {
+        btnScan.classList.add('active');
+        btn3D.classList.remove('active');
+
+        // Check if multi-angle targets.mind exists in the folder
+        let hasMindTargets = false;
+        try {
+          const check = await fetch('./targets.mind', { method: 'HEAD' });
+          hasMindTargets = check.ok;
+        } catch (e) { hasMindTargets = false; }
+
+        if (hasMindTargets) {
+          // MODE A: Multi-Angle Image Recognition (MindAR)
+          viewerPanel.classList.add('hidden');
+          mindarDiv.classList.remove('hidden');
+          scanOverlay.style.display = 'flex';
+          document.getElementById('reticleBox').style.display = 'block';
+          document.getElementById('reticleBox').classList.remove('detected');
+          document.getElementById('rescanBtn').style.display = 'none';
+          document.getElementById('scanHint').textContent = 'Scanning Stadthuys from any angle...';
+          infoCard.classList.add('locked-hidden');
+
+          mindarDiv.innerHTML = `
+            <a-scene
+              mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1;"
+              color-space="sRGB"
+              renderer="colorManagement: true, physicallyCorrectLights"
+              vr-mode-ui="enabled: false"
+              device-orientation-permission-ui="enabled: false">
+              <a-assets>
+                <a-asset-item id="stadthuysAsset" src="./stadthuys.glb"></a-asset-item>
+              </a-assets>
+              <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+              <a-entity class="angle-target" mindar-image-target="targetIndex: 0">
+                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" scale="0.2 0.2 0.2" rotation="90 0 0"></a-gltf-model>
+              </a-entity>
+              <a-entity class="angle-target" mindar-image-target="targetIndex: 1">
+                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" scale="0.2 0.2 0.2" rotation="90 0 0"></a-gltf-model>
+              </a-entity>
+              <a-entity class="angle-target" mindar-image-target="targetIndex: 2">
+                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" scale="0.2 0.2 0.2" rotation="90 0 0"></a-gltf-model>
+              </a-entity>
+            </a-scene>
+          `;
+
+          setTimeout(() => {
+            document.querySelectorAll('.ar-stadthuys-mesh').forEach(modelEl => {
+              modelEl.addEventListener('model-loaded', () => {
+                applyEraToAFrameModel(modelEl, currentEra);
+              });
+            });
+
+            document.querySelectorAll('.angle-target').forEach(el => {
+              el.addEventListener('targetFound', () => {
+                document.getElementById('reticleBox').classList.add('detected');
+                document.getElementById('scanHint').textContent = '✓ Stadthuys Detected!';
+                infoCard.classList.remove('locked-hidden');
+              });
+              el.addEventListener('targetLost', () => {
+                document.getElementById('reticleBox').classList.remove('detected');
+                document.getElementById('scanHint').textContent = 'Point camera at Stadthuys (any angle)...';
+              });
+            });
+          }, 400);
+
+        } else {
+          // MODE B: Live Camera + Crimson-Red Facade Scanner Fallback
+          try {
+            activeStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false
+            });
+            video.srcObject = activeStream;
+            video.style.display = 'block';
+            mv.classList.add('ar-camera-active');
+            resetScanner();
+          } catch (err) {
+            alert('Camera permission denied. Please allow camera access on localhost or HTTPS.');
+          }
+        }
+      } else {
+        // Return to 3D Studio Explore mode
+        stopAllScanners();
+        btn3D.classList.add('active');
+        btnScan.classList.remove('active');
+        viewerPanel.classList.remove('hidden');
+        mv.style.opacity = '1';
+        mv.style.pointerEvents = 'auto';
+        infoCard.classList.remove('locked-hidden');
+        eraBar.classList.remove('hidden');
+      }
+    }
+
+    function resetScanner() {
+      isLockedOn = false;
+      redFrames = 0;
+      const scanOverlay = document.getElementById('scanOverlay');
+      const reticle = document.getElementById('reticleBox');
+      const hint = document.getElementById('scanHint');
+      const rescanBtn = document.getElementById('rescanBtn');
+      const infoCard = document.getElementById('infoCard');
+      const eraBar = document.getElementById('eraBar');
+
+      scanOverlay.style.display = 'flex';
+      reticle.style.display = 'block';
+      reticle.classList.remove('detected');
+      hint.textContent = 'Scan Stadthuys photo or Red facade to reveal 3D model...';
+      rescanBtn.style.display = 'none';
+
+      mv.style.opacity = '0';
+      mv.style.pointerEvents = 'none';
+      infoCard.classList.add('locked-hidden');
+      eraBar.classList.add('hidden');
+
+      clearInterval(scanInterval);
+      scanInterval = setInterval(detectCrimsonRed, 150);
+    }
+
+    function detectCrimsonRed() {
+      if (isLockedOn || video.readyState < 2) return;
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const size = Math.min(vw, vh) * 0.35;
+      ctx.drawImage(video, (vw - size) / 2, (vh - size) / 2, size, size, 0, 0, 64, 64);
+
+      const pixels = ctx.getImageData(0, 0, 64, 64).data;
+      let redPixelCount = 0;
+      const totalPixels = 64 * 64;
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i];
+        const g = pixels[i + 1];
+        const b = pixels[i + 2];
+        if (r > 125 && r > g * 1.45 && r > b * 1.45) {
+          redPixelCount++;
+        }
+      }
+
+      const redRatio = redPixelCount / totalPixels;
+      if (redRatio > 0.25) {
+        redFrames++;
+        document.getElementById('scanHint').textContent = `Scanning red facade... ${Math.min(100, redFrames * 25)}%`;
+        if (redFrames >= 4) {
+          onScanSuccess();
+        }
+      } else {
+        redFrames = Math.max(0, redFrames - 1);
+      }
+    }
+
+    function onScanSuccess() {
+      isLockedOn = true;
+      clearInterval(scanInterval);
+
+      document.getElementById('reticleBox').classList.add('detected');
+      document.getElementById('scanHint').textContent = '✓ The Stadthuys Detected!';
+      document.getElementById('rescanBtn').style.display = 'inline-block';
+
+      mv.style.opacity = '1';
+      mv.style.pointerEvents = 'auto';
+      document.getElementById('infoCard').classList.remove('locked-hidden');
+      document.getElementById('eraBar').classList.remove('hidden');
+
+      setTimeout(() => {
+        document.getElementById('reticleBox').style.display = 'none';
+      }, 900);
+    }
+
+    function stopAllScanners() {
+      clearInterval(scanInterval);
+      if (activeStream) {
+        activeStream.getTracks().forEach(track => track.stop());
+        activeStream = null;
+      }
+      video.srcObject = null;
+      video.style.display = 'none';
+      mv.classList.remove('ar-camera-active');
+      document.getElementById('scanOverlay').style.display = 'none';
+      document.getElementById('mindarContainer').innerHTML = '';
+      document.getElementById('mindarContainer').classList.add('hidden');
+    }
+
+    function applyEraToModelViewer(era) {
+      const data = ERA_DATA[era];
+      if (!mv || !mv.model || !mv.model.materials) return;
+
+      mv.model.materials.forEach((mat, index) => {
+        const name = (mat.name || '').toLowerCase();
+        const isWall = !name || name.includes('wall') || name.includes('plaster') || name.includes('material') || mv.model.materials.length === 1;
+        if (!isWall) return;
+
+        if (data.tint === null && originalColors.has(index)) {
+          mat.pbrMetallicRoughness.setBaseColorFactor(originalColors.get(index));
+        } else if (data.tint !== null) {
+          mat.pbrMetallicRoughness.setBaseColorFactor(data.tint);
+        }
+      });
+    }
+
+    function applyEraToAFrameModel(modelEl, era) {
+      const mesh = modelEl.getObject3D('mesh');
+      if (!mesh) return;
+      const data = ERA_DATA[era];
+
+      mesh.traverse(node => {
+        if (!node.isMesh || !node.material) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        mats.forEach(mat => {
+          if (!aframeOriginalColors.has(mat) && mat.color) {
+            aframeOriginalColors.set(mat, mat.color.clone());
+          }
+          const name = (mat.name || '').toLowerCase();
+          const isWall = !name || name.includes('wall') || name.includes('plaster') || name.includes('material') || mats.length === 1;
+          if (!isWall || !mat.color) return;
+
+          if (data.hex === null && aframeOriginalColors.has(mat)) {
+            mat.color.copy(aframeOriginalColors.get(mat));
+          } else if (data.hex !== null) {
+            mat.color.set(data.hex);
+          }
+        });
+      });
+    }
+
+    function setEra(era, btn) {
+      currentEra = era;
+      document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const data = ERA_DATA[era];
+      document.getElementById('eraBadge').textContent = data.badge;
+      document.getElementById('eraTitle').textContent = data.title;
+      document.getElementById('eraDesc').textContent = data.desc;
+
+      applyEraToModelViewer(era);
+      document.querySelectorAll('.ar-stadthuys-mesh').forEach(modelEl => {
+        applyEraToAFrameModel(modelEl, era);
+      });
+    }
+  </script>
+</body>
+</html>
