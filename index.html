@@ -42,13 +42,14 @@
     }
     model-viewer.ar-camera-active { background: transparent !important; }
 
-    /* Scanner Target Reticle Overlay */
+    /* Responsive Scanner Reticle Overlay */
     #scanOverlay {
       position: fixed; inset: 0; z-index: 10; pointer-events: none;
       display: none; flex-direction: column; align-items: center; justify-content: center;
     }
     .reticle {
-      width: 220px; height: 220px; border: 3px dashed rgba(248, 113, 113, 0.85);
+      width: min(62vw, 240px); height: min(62vw, 240px);
+      border: 3px dashed rgba(248, 113, 113, 0.85);
       border-radius: 24px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
       transition: all 0.25s ease;
     }
@@ -58,7 +59,7 @@
     .scan-hint {
       margin-top: 16px; background: rgba(15, 23, 42, 0.88);
       padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      border: 1px solid rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.15); text-align: center; max-width: 88vw;
     }
     #rescanBtn {
       pointer-events: auto; margin-top: 10px; display: none;
@@ -117,23 +118,27 @@
     <button id="rescanBtn" onclick="resetScanner()">↻ Scan Again</button>
   </div>
 
-  <!-- 3D Model Viewer -->
+  <!-- 3D Model Viewer (Auto-frames to phone or laptop viewport) -->
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
       src="./stadthuys.glb"
       ar
       ar-modes="webxr scene-viewer quick-look"
+      ar-scale="auto"
+      bounds="tight"
       camera-controls
       auto-rotate
       shadow-intensity="1"
       exposure="1.1"
       camera-orbit="0deg 75deg auto"
+      min-camera-orbit="auto auto auto"
+      max-camera-orbit="auto auto auto"
       alt="3D Reconstruction of The Stadthuys Melaka">
     </model-viewer>
   </div>
 
-  <!-- Multi-Angle MindAR Container (Auto-used when targets.mind exists) -->
+  <!-- Multi-Angle MindAR Container -->
   <div id="mindarContainer" class="view-panel hidden"></div>
 
   <!-- Historical Information Card -->
@@ -166,7 +171,19 @@
     const originalColors = new Map();
     const aframeOriginalColors = new WeakMap();
 
-    // Save original Blender material colors on load (<model-viewer>)
+    // Auto-frame <model-viewer> to fit phone vs laptop screen ratio
+    function syncModelViewerFraming() {
+      if (!mv) return;
+      const isPortrait = window.innerHeight > window.innerWidth;
+      mv.setAttribute('field-of-view', isPortrait ? '38deg' : '28deg');
+      mv.updateFraming && mv.updateFraming();
+    }
+
+    window.addEventListener('resize', () => {
+      syncModelViewerFraming();
+      document.querySelectorAll('.ar-stadthuys-mesh').forEach(autoFitAFrameModel);
+    });
+
     mv.addEventListener('load', () => {
       originalColors.clear();
       if (mv.model && mv.model.materials) {
@@ -174,8 +191,42 @@
           originalColors.set(index, [...mat.pbrMetallicRoughness.baseColorFactor]);
         });
       }
+      syncModelViewerFraming();
       applyEraToModelViewer(currentEra);
     });
+
+    // Automatically normalize A-Frame GLB scale & centering to match target width on phone & laptop
+    function autoFitAFrameModel(modelEl) {
+      const mesh = modelEl.getObject3D('mesh');
+      if (!mesh || typeof THREE === 'undefined') return;
+
+      // Reset scale before measuring raw bounding box
+      mesh.scale.set(1, 1, 1);
+      mesh.position.set(0, 0, 0);
+      mesh.updateMatrixWorld(true);
+
+      const box = new THREE.Box3().setFromObject(mesh);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const maxDim = Math.max(size.x, size.y, size.z);
+      if (maxDim <= 0) return;
+
+      // MindAR image target width = 1.0 unit; use 0.85 on portrait phones so edges never clip
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const targetSpan = isPortrait ? 0.85 : 1.0;
+      const normalizedScale = targetSpan / maxDim;
+
+      mesh.scale.setScalar(normalizedScale);
+      // Center horizontally & sit base flush on the scanned image plane
+      mesh.position.set(
+        -center.x * normalizedScale,
+        -box.min.y * normalizedScale,
+        -center.z * normalizedScale
+      );
+    }
 
     const ERA_DATA = {
       '1650': {
@@ -214,7 +265,6 @@
         btnScan.classList.add('active');
         btn3D.classList.remove('active');
 
-        // Check if multi-angle targets.mind exists in the folder
         let hasMindTargets = false;
         try {
           const check = await fetch('./targets.mind', { method: 'HEAD' });
@@ -222,7 +272,6 @@
         } catch (e) { hasMindTargets = false; }
 
         if (hasMindTargets) {
-          // MODE A: Multi-Angle Image Recognition (MindAR)
           viewerPanel.classList.add('hidden');
           mindarDiv.classList.remove('hidden');
           scanOverlay.style.display = 'flex';
@@ -244,13 +293,13 @@
               </a-assets>
               <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
               <a-entity class="angle-target" mindar-image-target="targetIndex: 0">
-                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" scale="0.2 0.2 0.2" rotation="90 0 0"></a-gltf-model>
+                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" rotation="90 0 0"></a-gltf-model>
               </a-entity>
               <a-entity class="angle-target" mindar-image-target="targetIndex: 1">
-                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" scale="0.2 0.2 0.2" rotation="90 0 0"></a-gltf-model>
+                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" rotation="90 0 0"></a-gltf-model>
               </a-entity>
               <a-entity class="angle-target" mindar-image-target="targetIndex: 2">
-                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" scale="0.2 0.2 0.2" rotation="90 0 0"></a-gltf-model>
+                <a-gltf-model class="ar-stadthuys-mesh" src="#stadthuysAsset" rotation="90 0 0"></a-gltf-model>
               </a-entity>
             </a-scene>
           `;
@@ -258,6 +307,7 @@
           setTimeout(() => {
             document.querySelectorAll('.ar-stadthuys-mesh').forEach(modelEl => {
               modelEl.addEventListener('model-loaded', () => {
+                autoFitAFrameModel(modelEl);
                 applyEraToAFrameModel(modelEl, currentEra);
               });
             });
@@ -276,7 +326,6 @@
           }, 400);
 
         } else {
-          // MODE B: Live Camera + Crimson-Red Facade Scanner Fallback
           try {
             activeStream = await navigator.mediaDevices.getUserMedia({
               video: { facingMode: { ideal: 'environment' } },
@@ -285,19 +334,20 @@
             video.srcObject = activeStream;
             video.style.display = 'block';
             mv.classList.add('ar-camera-active');
+            syncModelViewerFraming();
             resetScanner();
           } catch (err) {
             alert('Camera permission denied. Please allow camera access on localhost or HTTPS.');
           }
         }
       } else {
-        // Return to 3D Studio Explore mode
         stopAllScanners();
         btn3D.classList.add('active');
         btnScan.classList.remove('active');
         viewerPanel.classList.remove('hidden');
         mv.style.opacity = '1';
         mv.style.pointerEvents = 'auto';
+        syncModelViewerFraming();
         infoCard.classList.remove('locked-hidden');
         eraBar.classList.remove('hidden');
       }
@@ -369,6 +419,7 @@
       document.getElementById('scanHint').textContent = '✓ The Stadthuys Detected!';
       document.getElementById('rescanBtn').style.display = 'inline-block';
 
+      syncModelViewerFraming();
       mv.style.opacity = '1';
       mv.style.pointerEvents = 'auto';
       document.getElementById('infoCard').classList.remove('locked-hidden');
