@@ -2,531 +2,615 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>The Stadthuys XR — Melaka UNESCO Heritage Exhibition</title>
 
-  <!-- Editorial Heritage Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Editorial Heritage Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Client-Side QR Code Generator (Zero Backend Dependency) -->
+  <!-- QR Code Generator Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#070a11',
-            gold: {
-              DEFAULT: '#d4af37',
-              light: '#f3e5ab',
-              dark: '#a8841f',
-            },
-            crimson: {
-              DEFAULT: '#9e2a2b',
-              bright: '#c1121f',
-              deep: '#4a0c0e',
-            }
-          },
-          fontFamily: {
-            display: ['Cinzel', 'Georgia', 'serif'],
-            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      background-color: #070a11;
-      color: #f8fafc;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+    :root {
+      --bg-obsidian: #060911;
+      --glass-panel: rgba(12, 17, 29, 0.84);
+      --glass-card: rgba(17, 24, 41, 0.78);
+      --glass-border: rgba(212, 175, 55, 0.28);
+      --gold-primary: #d4af37;
+      --gold-light: #f3e5ab;
+      --crimson-accent: #9e2a2b;
+      --crimson-bright: #c1121f;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
 
-    /* Ambient Museum Lighting & Subtle Architectural Grid */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%; width: 100%;
       background:
-        radial-gradient(circle at 50% 8%, rgba(193, 18, 31, 0.28) 0%, transparent 52%),
-        radial-gradient(circle at 85% 45%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 15% 80%, rgba(158, 42, 43, 0.16) 0%, transparent 50%),
-        linear-gradient(180deg, #0b0f1b 0%, #070a11 60%, #05070c 100%);
+        radial-gradient(circle at 50% 10%, rgba(158, 42, 43, 0.32) 0%, transparent 52%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.14) 0%, transparent 48%),
+        linear-gradient(180deg, #0b101d 0%, #05070e 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    .architectural-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.045;
-      background-image:
-        linear-gradient(to right, #d4af37 1px, transparent 1px),
-        linear-gradient(to bottom, #d4af37 1px, transparent 1px);
-      background-size: 64px 64px;
+    /* Top Navigation Bar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px;
+      background: rgba(7, 10, 18, 0.82); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;
+    }
+    .nav-crest {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, var(--crimson-bright), #4a0c0e);
+      border: 1.5px solid var(--gold-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 800; font-size: 16px;
+      color: var(--gold-light);
+      box-shadow: 0 6px 16px rgba(193, 18, 31, 0.35);
+    }
+    .nav-title {
+      font-family: var(--font-display); font-size: 14px; font-weight: 700;
+      letter-spacing: 0.08em; color: var(--gold-light);
+    }
+    .nav-cta {
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
+      color: #fff; font-size: 12px; font-weight: 700;
+      padding: 8px 15px; border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 4px 14px rgba(193, 18, 31, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
     }
 
-    /* Frosted Obsidian Glass Cards */
-    .glass-panel {
-      background: rgba(14, 19, 32, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(212, 175, 55, 0.24);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    /* Main Layout Wrapper */
+    .page-wrapper {
+      width: 100%; max-width: 960px; margin: 0 auto;
+      padding: 28px 18px 48px;
+      display: flex; flex-direction: column; gap: 28px;
     }
 
-    .glass-card-hover {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    /* Hero Section */
+    .hero {
+      text-align: center; padding: 12px 8px 4px;
+    }
+    .unesco-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-light); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6.5vw, 46px);
+      font-weight: 800; letter-spacing: 0.06em; line-height: 1.15;
+      background: linear-gradient(180deg, #ffffff 0%, var(--gold-light) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .hero-desc {
+      font-size: 14.5px; line-height: 1.6; color: var(--text-muted);
+      max-width: 600px; margin: 0 auto 22px;
+    }
+    .hero-buttons {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+    }
+    .btn-primary {
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
+      color: #080b12; font-weight: 700; font-size: 13.5px;
+      padding: 13px 22px; border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(212, 175, 55, 0.45);
+    }
+    .btn-secondary {
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      background: var(--glass-card); backdrop-filter: blur(12px);
+      color: var(--gold-light); font-weight: 600; font-size: 13.5px;
+      padding: 13px 22px; border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--gold-primary);
+      background: rgba(212, 175, 55, 0.14);
+      transform: translateY(-2px);
     }
 
-    .glass-card-hover:hover {
-      transform: translateY(-4px);
-      border-color: rgba(212, 175, 55, 0.65);
-      box-shadow: 0 24px 55px rgba(212, 175, 55, 0.16);
+    /* Key Exhibition Metrics Strip */
+    .metrics-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      background: var(--glass-panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border); border-radius: 18px;
+      padding: 16px 12px; text-align: center;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+    .metric-val {
+      font-family: var(--font-display); font-size: 18px; font-weight: 700;
+      color: var(--gold-light);
+    }
+    .metric-lbl {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.6); margin-top: 3px;
     }
 
-    /* Gold Shimmer Text */
-    .gold-gradient-text {
-      background: linear-gradient(180deg, #ffffff 10%, #f3e5ab 65%, #d4af37 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    /* Section Headings */
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 12px; padding: 0 2px;
+    }
+    .section-tag {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--gold-primary); margin-bottom: 3px;
+    }
+    .section-title {
+      font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #fff;
     }
 
-    /* Subtle Pulse on Emblem Ring */
-    @keyframes crestGlow {
-      0%, 100% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
-      50% { box-shadow: 0 0 42px rgba(193, 18, 31, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    /* Primary Launch Cards Grid */
+    .launch-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px;
     }
-    .crest-animate {
-      animation: crestGlow 4s ease-in-out infinite;
+    .launch-card {
+      text-decoration: none; color: inherit;
+      background: var(--glass-card); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      cursor: pointer; text-align: left;
+    }
+    .launch-card:hover {
+      border-color: var(--gold-primary);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px rgba(212, 175, 55, 0.18);
+    }
+    .launch-card.featured {
+      border-color: rgba(212, 175, 55, 0.45);
+      background: linear-gradient(145deg, rgba(158, 42, 43, 0.26), rgba(17, 24, 41, 0.9));
+    }
+    .card-top {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .featured .card-icon {
+      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
+      border-color: var(--gold-primary);
+    }
+    .card-pill {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 4px 9px; border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14); color: var(--gold-light);
+    }
+    .card-title {
+      font-family: var(--font-display); font-size: 16px; font-weight: 700;
+      color: #fff; margin-bottom: 5px;
+    }
+    .card-desc {
+      font-size: 12.5px; line-height: 1.5; color: var(--text-muted);
+    }
+    .card-link-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; color: var(--gold-primary);
+      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* QR Code Container Styling */
-    #qrcode img, #qrcode canvas {
-      margin: 0 auto;
-      border-radius: 10px;
-      display: block;
+    /* Interactive 3-Era Preview Panel */
+    .era-panel {
+      background: var(--glass-panel); backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border); border-radius: 20px;
+      padding: 20px; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+    }
+    .era-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.04); padding: 5px; border-radius: 12px;
+    }
+    .era-tab {
+      flex: 1; border: none; background: transparent;
+      color: var(--text-muted); font-family: var(--font-sans);
+      font-size: 12px; font-weight: 600; padding: 9px 8px;
+      border-radius: 9px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .era-tab.active {
+      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
+      color: #080b12; font-weight: 700;
+    }
+    .era-content {
+      display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center;
+    }
+    .era-swatch-box {
+      height: 96px; border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 8px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .swatch-year {
+      font-family: var(--font-display); font-size: 16px; font-weight: 800;
+    }
+    .swatch-label {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; margin-top: 2px;
+    }
+    .era-info-title {
+      font-family: var(--font-display); font-size: 15.5px; font-weight: 700;
+      color: #fff; margin-bottom: 5px;
+    }
+    .era-info-desc {
+      font-size: 12.5px; line-height: 1.5; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .era-launch-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--gold-primary);
+      text-decoration: none;
+    }
+    .era-launch-link:hover { text-decoration: underline; }
+
+    /* 4 Architectural Hotspots Grid */
+    .hotspot-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    }
+    .hotspot-card {
+      text-decoration: none; color: inherit;
+      background: var(--glass-card); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px; padding: 14px;
+      transition: all 0.2s ease;
+    }
+    .hotspot-card:hover {
+      border-color: var(--gold-primary);
+      transform: translateY(-2px);
+    }
+    .hs-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--crimson-bright); color: #fff;
+      font-size: 11px; font-weight: 800; margin-bottom: 8px;
+      border: 1px solid var(--gold-primary);
+    }
+    .hs-title {
+      font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 4px;
+    }
+    .hs-desc {
+      font-size: 12px; line-height: 1.45; color: var(--text-muted);
+    }
+
+    /* Smartphone QR & Direct URL Share Card */
+    .qr-section {
+      background: var(--glass-panel); backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border); border-radius: 20px;
+      padding: 20px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .qr-text { flex: 1; min-width: 230px; }
+    .url-box {
+      display: flex; align-items: center; gap: 8px; margin-top: 12px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px; padding: 8px 10px;
+    }
+    .url-text {
+      font-size: 11.5px; color: var(--gold-light);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    }
+    .copy-btn {
+      background: rgba(212, 175, 55, 0.18); border: 1px solid var(--gold-primary);
+      color: var(--gold-light); font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    }
+    .copy-btn:hover { background: var(--gold-primary); color: #080b12; }
+    .qr-box {
+      background: #ffffff; padding: 10px; border-radius: 14px;
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center; padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px; color: rgba(255, 255, 255, 0.5);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 560px) {
+      .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+      .era-content { grid-template-columns: 1fr; }
+      .era-swatch-box { height: 64px; flex-direction: row; gap: 10px; }
+      .qr-section { justify-content: center; text-align: center; }
     }
   </style>
 </head>
-<body class="min-h-screen relative selection:bg-gold selection:text-obsidian">
+<body>
 
-  <!-- Ambient Museum Background -->
-  <div class="ambient-bg"></div>
-  <div class="architectural-grid"></div>
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 border-b border-gold/15 bg-obsidian/80 backdrop-blur-xl">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson-bright to-crimson-deep border border-gold flex items-center justify-center font-display font-bold text-gold-light text-base shadow-lg">
-          S
-        </div>
-        <div>
-          <div class="font-display font-bold text-sm sm:text-base tracking-wider text-gold-light">THE STADTHUYS XR</div>
-          <div class="text-[10px] tracking-widest uppercase text-slate-400 hidden sm:block">Melaka UNESCO World Heritage Exhibition</div>
-        </div>
-      </div>
-
-      <nav class="flex items-center gap-2 sm:gap-4">
-        <a href="#eras" class="text-xs font-medium text-slate-300 hover:text-gold-light transition px-2 py-1.5 hidden md:inline-block">Historical Eras</a>
-        <a href="#architecture" class="text-xs font-medium text-slate-300 hover:text-gold-light transition px-2 py-1.5 hidden md:inline-block">Architecture</a>
-        <a href="#mobile-qr" class="text-xs font-medium text-slate-300 hover:text-gold-light transition px-2 py-1.5 hidden sm:inline-block">Mobile QR</a>
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="px-4 py-2 rounded-full text-xs font-bold tracking-wide bg-gradient-to-r from-crimson-bright to-crimson text-white border border-gold/40 hover:border-gold shadow-lg shadow-crimson/30 transition">
-          Enter WebAR ↗
-        </a>
-      </nav>
-    </div>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <a href="./index.html" class="nav-brand">
+      <div class="nav-crest">S</div>
+      <span class="nav-title">THE STADTHUYS XR</span>
+    </a>
+    <a href="./ar.html" class="nav-cta">Launch XR App ›</a>
   </header>
 
-  <!-- Main Content -->
-  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-20 sm:pt-14">
+  <main class="page-wrapper">
 
-    <!-- ==================== HERO SECTION ==================== -->
-    <section class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-      <!-- Heritage Tag -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/35 text-gold-light text-[11px] font-bold tracking-[0.16em] uppercase mb-6">
-        <span>✦</span>
-        <span>Melaka UNESCO World Heritage Site • Est. 1650</span>
-      </div>
-
-      <!-- Architectural SVG Crest -->
-      <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-b from-crimson-bright via-crimson to-crimson-deep border-2 border-gold flex items-center justify-center crest-animate">
-        <svg class="w-11 h-11 text-gold-light" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-          <!-- Dutch Gable & Twin Staircase Architectural Silhouette -->
-          <path d="M12 26L32 10L52 26" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M16 24V52H48V24" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M26 52V38H38V52" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M20 52L26 38M44 52L38 38" stroke-linecap="round" />
-          <rect x="21" y="27" width="5" height="6" rx="1" />
-          <rect x="38" y="27" width="5" height="6" rx="1" />
-          <line x1="8" y1="52" x2="56" y2="52" stroke-linecap="round" />
-        </svg>
-      </div>
-
-      <!-- Main Exhibition Title -->
-      <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-wider gold-gradient-text leading-tight mb-5">
-        THE STADTHUYS XR
-      </h1>
-
-      <p class="text-slate-300 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto mb-8">
-        Step inside an interactive 3D architectural reconstruction and WebAR heritage showcase of Southeast Asia’s oldest surviving Dutch colonial landmark in Dutch Square, Melaka.
+    <!-- 1. Hero Exhibition Banner -->
+    <section class="hero">
+      <div class="unesco-badge">✦ Melaka UNESCO World Heritage Site • Est. 1650</div>
+      <h1 class="hero-title">THE STADTHUYS XR</h1>
+      <p class="hero-desc">
+        An interactive WebXR digital heritage exhibition reconstructing Southeast Asia’s oldest surviving Dutch colonial landmark across three historical eras.
       </p>
-
-      <!-- Primary & Secondary Launch Actions -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 max-w-xl mx-auto">
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="flex-1 group flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-crimson-bright to-crimson hover:from-red-600 hover:to-crimson-bright text-white font-bold text-sm sm:text-base border border-gold/60 shadow-xl shadow-crimson/40 transition-all duration-200 hover:-translate-y-0.5">
-          <span class="text-xl">🏛️</span>
-          <span>Launch 3D Explorer</span>
-          <span class="text-gold-light group-hover:translate-x-1 transition-transform">→</span>
-        </a>
-
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="flex-1 group flex items-center justify-center gap-3 px-6 py-4 rounded-2xl glass-panel hover:border-gold text-gold-light font-bold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5">
-          <span class="text-xl">📷</span>
-          <span>Launch WebAR Scanner</span>
-          <span class="text-gold group-hover:translate-x-1 transition-transform">→</span>
-        </a>
-      </div>
-
-      <!-- Quick Direct URL Pill -->
-      <div class="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
-        <span>Live Host:</span>
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="text-gold hover:underline font-mono truncate max-w-[240px] sm:max-w-none">
-          https://yoong123-svg.github.io/stadthuys-xr/
-        </a>
+      <div class="hero-buttons">
+        <a href="./ar.html?mode=3d" class="btn-primary">🏛️ Open 3D Architectural Explorer</a>
+        <a href="./ar.html?mode=scan" class="btn-secondary">📷 Scan Building (WebAR)</a>
       </div>
     </section>
 
-    <!-- ==================== EXHIBITION METRICS STRIP ==================== -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-14 sm:mb-20">
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 text-center">
-        <div class="font-display text-2xl sm:text-3xl font-bold text-gold-light">1650</div>
-        <div class="text-[11px] uppercase tracking-widest text-slate-400 mt-1">Year Constructed</div>
+    <!-- 2. Exhibition Highlights Strip -->
+    <section class="metrics-bar">
+      <div>
+        <div class="metric-val">1650</div>
+        <div class="metric-lbl">Dutch Built</div>
       </div>
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 text-center">
-        <div class="font-display text-2xl sm:text-3xl font-bold text-gold-light">3 Eras</div>
-        <div class="text-[11px] uppercase tracking-widest text-slate-400 mt-1">Material States</div>
+      <div>
+        <div class="metric-val">3 Eras</div>
+        <div class="metric-lbl">Facade Materials</div>
       </div>
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 text-center">
-        <div class="font-display text-2xl sm:text-3xl font-bold text-gold-light">4 Pins</div>
-        <div class="text-[11px] uppercase tracking-widest text-slate-400 mt-1">3D Hotspots</div>
+      <div>
+        <div class="metric-val">4 Pins</div>
+        <div class="metric-lbl">3D Hotspots</div>
       </div>
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 text-center">
-        <div class="font-display text-2xl sm:text-3xl font-bold text-gold-light">360°</div>
-        <div class="text-[11px] uppercase tracking-widest text-slate-400 mt-1">Dual-Mode WebAR</div>
+      <div>
+        <div class="metric-val">WebXR</div>
+        <div class="metric-lbl">No App Required</div>
       </div>
     </section>
 
-    <!-- ==================== INTERACTIVE ERA PREVIEWER + MOBILE QR ==================== -->
-    <section id="eras" class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-16 sm:mb-20 items-stretch">
-
-      <!-- Left 7 Cols: Interactive Historical Era Preview Switcher -->
-      <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+    <!-- 3. Exhibition Modes -->
+    <section>
+      <div class="section-header">
         <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-gold">Curator Timeline Preview</span>
-            <span id="eraYearTag" class="px-3 py-1 rounded-full text-xs font-bold bg-gold/15 text-gold-light border border-gold/30">
-              Present Day • UNESCO Heritage
-            </span>
-          </div>
-
-          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3">
-            Three Centuries of Facade Evolution
-          </h2>
-          <p class="text-slate-400 text-xs sm:text-sm mb-6">
-            Preview how The Stadthuys transformed across colonial eras before switching materials live inside the 3D &amp; AR experience.
-          </p>
-
-          <!-- Era Switcher Tabs -->
-          <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-obsidian/80 border border-white/10 mb-6">
-            <button onclick="selectEraPreview('1650', this)"
-              class="era-tab py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition">
-              1650 Dutch
-            </button>
-            <button onclick="selectEraPreview('1820', this)"
-              class="era-tab py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition">
-              1820 British
-            </button>
-            <button onclick="selectEraPreview('present', this)"
-              class="era-tab active py-2.5 px-2 rounded-xl text-xs font-bold bg-gradient-to-r from-gold to-gold-dark text-obsidian shadow-md transition">
-              Present Red
-            </button>
-          </div>
-
-          <!-- Dynamic Era Swatch & Narrative Card -->
-          <div class="rounded-2xl p-5 bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row gap-5 items-start sm:items-center">
-            <div id="eraSwatch"
-                 class="w-full sm:w-24 h-20 sm:h-24 rounded-2xl shrink-0 border-2 border-gold/40 shadow-inner transition-colors duration-500 flex flex-col items-center justify-center text-center p-2"
-                 style="background: linear-gradient(135deg, #b91c1c, #7f1d1d);">
-              <span id="swatchHex" class="text-[10px] font-mono font-bold uppercase tracking-wider text-white/90 bg-black/35 px-2 py-0.5 rounded">
-                Crimson
-              </span>
-            </div>
-            <div>
-              <h3 id="eraPreviewTitle" class="font-display text-lg font-bold text-gold-light mb-1.5">
-                Iconic Crimson-Red Stadthuys
-              </h3>
-              <p id="eraPreviewDesc" class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                Preserved under PERZIM as a centerpiece of Melaka’s UNESCO World Heritage zone, its signature crimson-red walls house the Museum of History and Ethnography.
-              </p>
-            </div>
-          </div>
+          <div class="section-tag">Interactive Modules</div>
+          <h2 class="section-title">Select Experience Mode</h2>
         </div>
+      </div>
 
-        <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between">
-          <span class="text-xs text-slate-400">Experience live shader material switching in 3D</span>
-          <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-             class="text-xs font-bold text-gold hover:text-gold-light transition">
-            Try Era Switcher Live →
+      <div class="launch-grid">
+        <a href="./ar.html?mode=3d" class="launch-card featured">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon">🏛️</div>
+              <span class="card-pill">Studio Mode</span>
+            </div>
+            <h3 class="card-title">1. 3D Architectural Explorer</h3>
+            <p class="card-desc">
+              Rotate 360°, pinch-to-zoom, inspect 4 architectural pins on the building, switch historical eras, and listen to the curator audio guide.
+            </p>
+          </div>
+          <div class="card-link-row">
+            <span>Enter 3D Studio</span>
+            <span>›</span>
+          </div>
+        </a>
+
+        <a href="./ar.html?mode=scan" class="launch-card">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon">📷</div>
+              <span class="card-pill">Live Camera AR</span>
+            </div>
+            <h3 class="card-title">2. Multi-Angle Building Scanner</h3>
+            <p class="card-desc">
+              Point your smartphone or laptop webcam at The Stadthuys (or reference photos) from any angle to unlock and pin the 3D model onto your display.
+            </p>
+          </div>
+          <div class="card-link-row">
+            <span>Start Camera Scanner</span>
+            <span>›</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. Historical Facade Evolution Preview -->
+    <section class="era-panel">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Chronological Archive</div>
+          <h2 class="section-title">3-Era Facade Evolution</h2>
+        </div>
+      </div>
+
+      <div class="era-tabs">
+        <button class="era-tab" onclick="previewEra('1650', this)">1650 Dutch</button>
+        <button class="era-tab" onclick="previewEra('1820', this)">1820 British</button>
+        <button class="era-tab active" onclick="previewEra('present', this)">Present Red</button>
+      </div>
+
+      <div class="era-content">
+        <div class="era-swatch-box" id="eraSwatch" style="background: linear-gradient(145deg, #c1121f, #780000); color: #fff;">
+          <div class="swatch-year" id="swatchYear">2026</div>
+          <div class="swatch-label" id="swatchLabel">Crimson Red</div>
+        </div>
+        <div>
+          <h3 class="era-info-title" id="eraPreviewTitle">Iconic Crimson-Red UNESCO Heritage Landmark</h3>
+          <p class="era-info-desc" id="eraPreviewDesc">
+            Preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.
+          </p>
+          <a href="./ar.html?era=present" id="eraDeepLink" class="era-launch-link">
+            Inspect Present Red in 3D Viewer ›
           </a>
         </div>
       </div>
+    </section>
 
-      <!-- Right 5 Cols: Smartphone AR QR Code Card -->
-      <div id="mobile-qr" class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center">
+    <!-- 5. 4 Architectural Hotspots Overview -->
+    <section>
+      <div class="section-header">
         <div>
-          <span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] bg-crimson/30 text-gold-light border border-gold/30 mb-3">
-            Mobile WebAR Access
-          </span>
-          <h2 class="font-display text-xl sm:text-2xl font-bold text-white mb-2">
-            Scan on Smartphone
-          </h2>
-          <p class="text-slate-400 text-xs leading-relaxed max-w-xs mx-auto mb-5">
-            Scan this QR code with your phone camera to launch surface-tracking AR and multi-angle building recognition.
-          </p>
+          <div class="section-tag">Annotated Reconstruction</div>
+          <h2 class="section-title">Architectural Hotspot Guide</h2>
         </div>
+      </div>
 
-        <!-- Generated QR Code Box -->
-        <div class="p-4 rounded-2xl bg-white shadow-2xl border-2 border-gold mb-5">
-          <div id="qrcode"></div>
-        </div>
+      <div class="hotspot-grid">
+        <a href="./ar.html?pin=0" class="hotspot-card">
+          <div class="hs-badge">1</div>
+          <h3 class="hs-title">Main Dutch Facade</h3>
+          <p class="hs-desc">Thick imported Dutch brick and laterite masonry coated in traditional lime plaster.</p>
+        </a>
 
-        <div class="w-full space-y-2.5">
-          <button id="copyLinkBtn" onclick="copyARLink()"
-            class="w-full py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-gold/35 text-gold-light text-xs font-bold tracking-wide transition flex items-center justify-center gap-2 cursor-pointer">
-            <span>📋</span>
-            <span id="copyBtnText">Copy WebAR Website Link</span>
-          </button>
-          <p class="text-[11px] text-slate-400">
-            No app installation required • Works on iOS Safari &amp; Android Chrome
-          </p>
-        </div>
+        <a href="./ar.html?pin=1" class="hotspot-card">
+          <div class="hs-badge">2</div>
+          <h3 class="hs-title">Grand Twin Staircase</h3>
+          <p class="hs-desc">Symmetrical double staircase leading to the Governor’s ceremonial balcony.</p>
+        </a>
+
+        <a href="./ar.html?pin=2" class="hotspot-card">
+          <div class="hs-badge">3</div>
+          <h3 class="hs-title">Louvered Teak Shutters</h3>
+          <p class="hs-desc">Hardwood louvered windows engineered for tropical cross-ventilation.</p>
+        </a>
+
+        <a href="./ar.html?pin=3" class="hotspot-card">
+          <div class="hs-badge">4</div>
+          <h3 class="hs-title">Terracotta Clay Roof</h3>
+          <p class="hs-desc">Steep pitched clay-tiled roof structure built to shed monsoon rainfall.</p>
+        </a>
       </div>
     </section>
 
-    <!-- ==================== 4 ARCHITECTURAL HIGHLIGHTS GRID ==================== -->
-    <section id="architecture" class="mb-16">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">Interactive 3D Hotspot Guide</span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-2 mb-3">
-          Architectural Features Inside the Exhibition
-        </h2>
-        <p class="text-slate-400 text-xs sm:text-sm">
-          Tap numbered pins (01–04) on the 3D building inside the WebAR app to focus the camera and listen to audio narration for each feature.
+    <!-- 6. Mobile QR Code & Direct Exhibition Link -->
+    <section class="qr-section">
+      <div class="qr-text">
+        <div class="section-tag">Instant Mobile Access</div>
+        <h2 class="section-title" style="margin-bottom:6px;">Scan to Launch on Smartphone</h2>
+        <p class="card-desc">
+          Scan this QR code with your phone camera to open the WebAR application directly in Chrome or Safari—no app installation needed.
         </p>
+        <div class="url-box">
+          <span class="url-text" id="liveUrlText">https://yoong123-svg.github.io/stadthuys-xr/ar.html</span>
+          <button class="copy-btn" id="copyUrlBtn" onclick="copyExhibitionUrl()">Copy Link</button>
+        </div>
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Pin 01 -->
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="glass-panel glass-card-hover rounded-2xl p-5 flex flex-col justify-between group">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-8 h-8 rounded-full bg-crimson-bright text-white font-bold text-xs flex items-center justify-center border border-gold/50">01</span>
-              <span class="text-[10px] uppercase tracking-wider text-gold font-semibold">Left Wing</span>
-            </div>
-            <h3 class="font-display text-base font-bold text-white group-hover:text-gold-light transition mb-2">
-              Dutch Masonry Facade
-            </h3>
-            <p class="text-slate-400 text-xs leading-relaxed">
-              Thick walls built from imported Dutch bricks and local laterite stone finished with lime plaster.
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-white/10 text-[11px] font-semibold text-gold flex items-center justify-between">
-            <span>Inspect Pin 01</span>
-            <span>↗</span>
-          </div>
-        </a>
-
-        <!-- Pin 02 -->
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="glass-panel glass-card-hover rounded-2xl p-5 flex flex-col justify-between group">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-8 h-8 rounded-full bg-crimson-bright text-white font-bold text-xs flex items-center justify-center border border-gold/50">02</span>
-              <span class="text-[10px] uppercase tracking-wider text-gold font-semibold">Center Gallery</span>
-            </div>
-            <h3 class="font-display text-base font-bold text-white group-hover:text-gold-light transition mb-2">
-              Grand Twin Staircase
-            </h3>
-            <p class="text-slate-400 text-xs leading-relaxed">
-              Symmetrical ceremonial double staircase ascending to the Dutch Governor’s official proclamation balcony.
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-white/10 text-[11px] font-semibold text-gold flex items-center justify-between">
-            <span>Inspect Pin 02</span>
-            <span>↗</span>
-          </div>
-        </a>
-
-        <!-- Pin 03 -->
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="glass-panel glass-card-hover rounded-2xl p-5 flex flex-col justify-between group">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-8 h-8 rounded-full bg-crimson-bright text-white font-bold text-xs flex items-center justify-center border border-gold/50">03</span>
-              <span class="text-[10px] uppercase tracking-wider text-gold font-semibold">Right Wing</span>
-            </div>
-            <h3 class="font-display text-base font-bold text-white group-hover:text-gold-light transition mb-2">
-              Louvered Teak Shutters
-            </h3>
-            <p class="text-slate-400 text-xs leading-relaxed">
-              Tall hardwood louvered windows engineered for tropical cross-ventilation while shielding monsoon rain.
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-white/10 text-[11px] font-semibold text-gold flex items-center justify-between">
-            <span>Inspect Pin 03</span>
-            <span>↗</span>
-          </div>
-        </a>
-
-        <!-- Pin 04 -->
-        <a href="https://yoong123-svg.github.io/stadthuys-xr/" target="_blank" rel="noopener noreferrer"
-           class="glass-panel glass-card-hover rounded-2xl p-5 flex flex-col justify-between group">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-8 h-8 rounded-full bg-crimson-bright text-white font-bold text-xs flex items-center justify-center border border-gold/50">04</span>
-              <span class="text-[10px] uppercase tracking-wider text-gold font-semibold">Upper Structure</span>
-            </div>
-            <h3 class="font-display text-base font-bold text-white group-hover:text-gold-light transition mb-2">
-              Terracotta Clay Roof
-            </h3>
-            <p class="text-slate-400 text-xs leading-relaxed">
-              Steeply pitched timber trusses topped with traditional clay tiles for rapid equatorial rainwater runoff.
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-white/10 text-[11px] font-semibold text-gold flex items-center justify-between">
-            <span>Inspect Pin 04</span>
-            <span>↗</span>
-          </div>
-        </a>
-      </div>
+      <div class="qr-box" id="qrcodeContainer" title="Scan to open The Stadthuys XR"></div>
     </section>
 
-    <!-- ==================== ACADEMIC PROJECT FOOTER ==================== -->
-    <footer class="border-t border-gold/20 pt-8 text-center space-y-2">
-      <div class="font-display text-xs tracking-[0.14em] uppercase text-gold-light">
-        The Stadthuys XR • Digital Heritage Conservation
-      </div>
-      <p class="text-xs text-slate-400">
-        BITM3113 Interactive Media Project • Universiti Teknikal Malaysia Melaka (UTeM)
-      </p>
+    <!-- Footer -->
+    <footer class="footer">
+      <strong>The Stadthuys XR — Digital Heritage Exhibition</strong><br>
+      BITM3113 Interactive Media Project Management • Universiti Teknikal Malaysia Melaka (UTeM)
     </footer>
 
   </main>
 
   <script>
-    const LIVE_AR_URL = 'https://yoong123-svg.github.io/stadthuys-xr/';
+    const AR_APP_URL = 'https://yoong123-svg.github.io/stadthuys-xr/ar.html';
 
-    // Generate crisp QR Code pointing directly to the live GitHub Pages WebAR site
+    // Generate crisp QR Code linking directly to the live WebAR app
     window.addEventListener('DOMContentLoaded', () => {
-      const qrContainer = document.getElementById('qrcode');
-      if (qrContainer && typeof QRCode !== 'undefined') {
-        new QRCode(qrContainer, {
-          text: LIVE_AR_URL,
-          width: 168,
-          height: 168,
-          colorDark: '#070a11',
+      const qrEl = document.getElementById('qrcodeContainer');
+      if (qrEl && typeof QRCode !== 'undefined') {
+        new QRCode(qrEl, {
+          text: AR_APP_URL,
+          width: 124,
+          height: 124,
+          colorDark: '#080b12',
           colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
+          correctLevel: QRCode.CorrectLevel.M
         });
       }
     });
 
-    // Interactive Era Preview Data
     const ERA_PREVIEWS = {
       '1650': {
-        tag: '1650 • Dutch VOC Era',
-        title: 'Original White Lime-Plaster Residence',
-        desc: 'Built in 1650 as the official residence of the Dutch Governor and Deputy Governor, featuring bright white lime-plaster walls and heavy hardwood louvered shutters.',
-        bg: 'linear-gradient(135deg, #f5f2e8, #dcd6c4)',
+        year: '1650',
         label: 'Lime White',
-        labelClass: 'text-slate-900 bg-white/80'
+        bg: 'linear-gradient(145deg, #f5f2e8, #dcd6c4)',
+        textColor: '#1e293b',
+        title: '1650 Dutch VOC Governor’s Residence',
+        desc: 'Originally built in 1650 as the official residence of the Dutch Governor of Malacca, featuring a bright white lime-plaster facade and heavy teak shutters.',
+        linkText: 'Inspect 1650 White Era in 3D Viewer ›',
+        href: './ar.html?era=1650'
       },
       '1820': {
-        tag: '1824 • British Colonial Transition',
-        title: 'Ochre & Red Laterite Repainting',
-        desc: 'Following the Anglo-Dutch Treaty of 1824, British administrators converted the complex into government offices and the Malacca Free School, repainting it in warm ochre-red tones.',
-        bg: 'linear-gradient(135deg, #d18557, #9c5731)',
+        year: '1820s',
         label: 'Ochre Red',
-        labelClass: 'text-white bg-black/35'
+        bg: 'linear-gradient(145deg, #d18557, #9c5630)',
+        textColor: '#ffffff',
+        title: '1820s British Colonial Administration',
+        desc: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School in warm ochre tones.',
+        linkText: 'Inspect 1820 Ochre Era in 3D Viewer ›',
+        href: './ar.html?era=1820'
       },
       'present': {
-        tag: 'Present Day • UNESCO Heritage',
-        title: 'Iconic Crimson-Red Stadthuys',
-        desc: 'Preserved under PERZIM as a centerpiece of Melaka’s UNESCO World Heritage zone, its signature crimson-red walls house the Museum of History and Ethnography.',
-        bg: 'linear-gradient(135deg, #b91c1c, #7f1d1d)',
-        label: 'Crimson',
-        labelClass: 'text-white bg-black/35'
+        year: 'Present',
+        label: 'Crimson Red',
+        bg: 'linear-gradient(145deg, #c1121f, #780000)',
+        textColor: '#ffffff',
+        title: 'Iconic Crimson-Red UNESCO Heritage Landmark',
+        desc: 'Preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.',
+        linkText: 'Inspect Present Red in 3D Viewer ›',
+        href: './ar.html?era=present'
       }
     };
 
-    function selectEraPreview(eraKey, btn) {
-      const data = ERA_PREVIEWS[eraKey];
-      if (!data) return;
+    function previewEra(era, btn) {
+      document.querySelectorAll('.era-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
 
-      document.querySelectorAll('.era-tab').forEach(tab => {
-        tab.className = 'era-tab py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition';
-      });
-      btn.className = 'era-tab active py-2.5 px-2 rounded-xl text-xs font-bold bg-gradient-to-r from-gold to-gold-dark text-obsidian shadow-md transition';
+      const data = ERA_PREVIEWS[era];
+      const swatch = document.getElementById('eraSwatch');
+      swatch.style.background = data.bg;
+      swatch.style.color = data.textColor;
 
-      document.getElementById('eraYearTag').textContent = data.tag;
+      document.getElementById('swatchYear').textContent = data.year;
+      document.getElementById('swatchLabel').textContent = data.label;
       document.getElementById('eraPreviewTitle').textContent = data.title;
       document.getElementById('eraPreviewDesc').textContent = data.desc;
 
-      const swatch = document.getElementById('eraSwatch');
-      const swatchHex = document.getElementById('swatchHex');
-      swatch.style.background = data.bg;
-      swatchHex.textContent = data.label;
-      swatchHex.className = `text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded ${data.labelClass}`;
+      const link = document.getElementById('eraDeepLink');
+      link.textContent = data.linkText;
+      link.href = data.href;
     }
 
-    // One-click clipboard copy with iFrame-safe fallback
-    function copyARLink() {
-      const btnText = document.getElementById('copyBtnText');
-      const tempInput = document.createElement('input');
-      tempInput.value = LIVE_AR_URL;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      tempInput.setSelectionRange(0, 99999);
-
-      try {
-        document.execCommand('copy');
-        btnText.textContent = '✓ Copied to Clipboard!';
-        setTimeout(() => {
-          btnText.textContent = 'Copy WebAR Website Link';
-        }, 2500);
-      } catch (err) {
-        btnText.textContent = LIVE_AR_URL;
-      }
-
-      document.body.removeChild(tempInput);
+    function copyExhibitionUrl() {
+      const btn = document.getElementById('copyUrlBtn');
+      navigator.clipboard.writeText(AR_APP_URL).then(() => {
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Link'; }, 2000);
+      });
     }
   </script>
 </body>
