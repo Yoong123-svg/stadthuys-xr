@@ -13,6 +13,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; color: #fff; touch-action: none; }
 
+    /* Hide MindAR's built-in white corner brackets so only our custom reticle shows */
+    .mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
     #cameraFeed {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       object-fit: cover; z-index: 1; display: none; pointer-events: none;
@@ -82,27 +90,27 @@
 
     /* Historical Info Card */
     .info-card {
-      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
       width: min(92vw, 440px); z-index: 998;
       background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
-      padding: 14px 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      padding: 12px 15px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
     .info-card.locked-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 20px); }
     .info-badge {
-      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.06em; padding: 3px 8px; border-radius: 6px;
-      background: rgba(245, 158, 11, 0.2); color: #fbbf24; margin-bottom: 6px;
+      background: rgba(245, 158, 11, 0.2); color: #fbbf24; margin-bottom: 5px;
     }
-    .info-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .info-desc { font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+    .info-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .info-desc { font-size: 12.5px; line-height: 1.42; color: #cbd5e1; }
 
     /* Bottom Era Switcher */
     .hud-bottom {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
       z-index: 999; display: flex; gap: 8px; width: min(94vw, 440px); justify-content: center;
-      background: rgba(15, 23, 42, 0.9); padding: 8px;
+      background: rgba(15, 23, 42, 0.9); padding: 7px;
       border-radius: 14px; border: 1px solid rgba(255,255,255,0.15);
     }
     .era-btn {
@@ -133,7 +141,7 @@
     </div>
   </div>
 
-  <!-- Interactive Touchscreen 3D Model Viewer (Used both in 3D Explore & Post-Scan) -->
+  <!-- Interactive Touchscreen 3D Model Viewer -->
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
@@ -186,10 +194,26 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const originalColors = new Map();
 
+    // Remove stray MindAR overlay nodes attached to document.body
+    function cleanMindAROverlays() {
+      document.querySelectorAll('.mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility').forEach(el => {
+        el.remove();
+      });
+    }
+
+    // Frame building cleanly above the bottom info card on mobile & centered on laptop
     function syncModelViewerFraming() {
       if (!mv) return;
       const isPortrait = window.innerHeight > window.innerWidth;
-      mv.setAttribute('field-of-view', isPortrait ? '38deg' : '28deg');
+      if (isPortrait) {
+        mv.setAttribute('field-of-view', '42deg');
+        mv.setAttribute('camera-target', 'auto auto auto');
+        mv.style.height = '74vh'; // Keeps model centered in the clear space above info card
+      } else {
+        mv.setAttribute('field-of-view', '28deg');
+        mv.setAttribute('camera-target', 'auto auto auto');
+        mv.style.height = '100vh';
+      }
       mv.updateFraming && mv.updateFraming();
     }
 
@@ -267,6 +291,7 @@
       isLockedOn = false;
       redFrames = 0;
       showLiveCamBG = true;
+      cleanMindAROverlays();
 
       const scanOverlay = document.getElementById('scanOverlay');
       const reticle = document.getElementById('reticleBox');
@@ -276,7 +301,6 @@
       const eraBar = document.getElementById('eraBar');
       const mindarDiv = document.getElementById('mindarContainer');
 
-      // Hide <model-viewer> while scanning so camera & MindAR have clean view
       mv.classList.add('hidden');
       infoCard.classList.add('locked-hidden');
       eraBar.classList.add('hidden');
@@ -295,7 +319,6 @@
 
       if (hasMindTargets) {
         usingMindAR = true;
-        // Stop native webcam if running so MindAR can open the camera cleanly
         if (activeStream) {
           activeStream.getTracks().forEach(t => t.stop());
           activeStream = null;
@@ -306,7 +329,7 @@
         mindarDiv.classList.remove('hidden');
         mindarDiv.innerHTML = `
           <a-scene
-            mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1;"
+            mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: no; uiLoading: no;"
             color-space="sRGB"
             renderer="colorManagement: true"
             vr-mode-ui="enabled: false"
@@ -319,6 +342,7 @@
         `;
 
         setTimeout(() => {
+          cleanMindAROverlays();
           document.querySelectorAll('.angle-target').forEach(el => {
             el.addEventListener('targetFound', () => {
               if (!isLockedOn) {
@@ -382,14 +406,13 @@
       reticle.classList.add('detected');
       document.getElementById('scanHint').textContent = message;
 
-      // Shut down MindAR scene so it never steals touchscreen gestures from <model-viewer>
       if (usingMindAR) {
         mindarDiv.innerHTML = '';
         mindarDiv.classList.add('hidden');
+        cleanMindAROverlays();
         await startLiveWebcamBackdrop();
       }
 
-      // Reveal full touchscreen <model-viewer> just like 3D Explore!
       mv.classList.remove('hidden');
       mv.classList.add('ar-camera-active');
       syncModelViewerFraming();
@@ -431,6 +454,7 @@
       document.getElementById('scanOverlay').style.display = 'none';
       document.getElementById('mindarContainer').innerHTML = '';
       document.getElementById('mindarContainer').classList.add('hidden');
+      cleanMindAROverlays();
     }
 
     function applyEraToModelViewer(era) {
