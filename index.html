@@ -50,23 +50,23 @@
     }
     model-viewer.ar-camera-active { background: transparent !important; }
 
-    /* 3D Hotspot Pins Attached to Building */
+    /* Spread-Out Compact 3D Hotspot Pins */
     .hotspot-pin {
-      display: flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; gap: 5px;
       background: rgba(15, 23, 42, 0.92); color: #fff;
       border: 2px solid #f59e0b; border-radius: 999px;
-      padding: 4px 10px 4px 5px; font-size: 11px; font-weight: 700;
-      cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+      padding: 3px 8px 3px 3px; font-size: 10px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.65);
       transition: transform 0.2s ease, background 0.2s ease;
       white-space: nowrap;
     }
     .hotspot-pin:hover, .hotspot-pin.selected {
-      background: #f59e0b; color: #000; transform: scale(1.1);
+      background: #f59e0b; color: #000; transform: scale(1.12); z-index: 50;
     }
     .hotspot-num {
-      width: 18px; height: 18px; border-radius: 50%;
+      width: 20px; height: 20px; border-radius: 50%;
       background: #dc2626; color: #fff; display: inline-flex;
-      align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+      align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
     }
     .hotspot-pin.selected .hotspot-num {
       background: #0f172a; color: #fbbf24;
@@ -169,7 +169,7 @@
     </div>
   </div>
 
-  <!-- Interactive Touchscreen 3D Model Viewer with On-Building Hotspots -->
+  <!-- Interactive Touchscreen 3D Model Viewer with Spread-Out Hotspots -->
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
@@ -186,32 +186,32 @@
       camera-orbit="0deg 75deg auto"
       alt="3D Reconstruction of The Stadthuys Melaka">
 
-      <!-- Hotspot 1: Main Facade -->
+      <!-- Pin 1: Left Wing Main Facade -->
       <button class="hotspot-pin" id="hs-facade" slot="hotspot-facade"
-        data-position="-0.8m 1.1m 0.6m" data-normal="0m 0m 1m"
+        data-position="-4m 2m 2m" data-normal="0m 0m 1m"
         onclick="selectHotspot('facade', '-35deg 75deg auto')">
-        <span class="hotspot-num">1</span> Main Facade
+        <span class="hotspot-num">1</span> Facade
       </button>
 
-      <!-- Hotspot 2: Twin Staircase & Balcony -->
+      <!-- Pin 2: Lower Center Twin Staircase -->
       <button class="hotspot-pin" id="hs-staircase" slot="hotspot-staircase"
-        data-position="0.1m 0.75m 0.75m" data-normal="0m 0m 1m"
-        onclick="selectHotspot('staircase', '15deg 78deg auto')">
-        <span class="hotspot-num">2</span> Twin Staircase
+        data-position="0m 0.5m 2.5m" data-normal="0m 0m 1m"
+        onclick="selectHotspot('staircase', '12deg 78deg auto')">
+        <span class="hotspot-num">2</span> Staircase
       </button>
 
-      <!-- Hotspot 3: Louvered Windows -->
+      <!-- Pin 3: Right Wing Louvered Shutters -->
       <button class="hotspot-pin" id="hs-windows" slot="hotspot-windows"
-        data-position="1.15m 1.15m 0.55m" data-normal="0m 0m 1m"
+        data-position="4m 2.5m 2m" data-normal="0m 0m 1m"
         onclick="selectHotspot('windows', '42deg 72deg auto')">
-        <span class="hotspot-num">3</span> Dutch Shutters
+        <span class="hotspot-num">3</span> Shutters
       </button>
 
-      <!-- Hotspot 4: Terracotta Roof -->
+      <!-- Pin 4: Upper Terracotta Roof -->
       <button class="hotspot-pin" id="hs-roof" slot="hotspot-roof"
-        data-position="0m 1.85m 0m" data-normal="0m 1m 0m"
+        data-position="2m 5m 0m" data-normal="0m 1m 0m"
         onclick="selectHotspot('roof', '0deg 48deg auto')">
-        <span class="hotspot-num">4</span> Terracotta Roof
+        <span class="hotspot-num">4</span> Roof
       </button>
 
     </model-viewer>
@@ -228,7 +228,7 @@
     </div>
     <div class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</div>
     <div class="info-desc" id="eraDesc">
-      Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap numbered pins (1–4) on the building to inspect its architecture.
+      Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap pins 1–4 across the building to inspect each architectural part.
     </div>
   </div>
 
@@ -254,25 +254,24 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const originalColors = new Map();
 
-    // Architectural Hotspot Details
     const HOTSPOT_DATA = {
       facade: {
-        badge: 'Pin 1 • Dutch Colonial Masonry (1650)',
-        title: 'Thick Brick Walls & Lime Plaster Facade',
+        badge: 'Pin 1 • Left Wing Masonry (1650)',
+        title: 'Thick Dutch Brick & Lime Plaster Facade',
         desc: 'Constructed using imported Dutch bricks and local laterite stone coated in lime plaster. Originally painted bright white by the Dutch VOC, it was repainted crimson-red in the 19th century.'
       },
       staircase: {
-        badge: 'Pin 2 • Ceremonial Entrance',
+        badge: 'Pin 2 • Ceremonial Center Entrance',
         title: 'Grand Twin Staircase & Upper Gallery',
-        desc: 'The iconic symmetrical double staircase leads directly to the first-floor reception hall, where the Dutch Governor of Malacca issued official proclamations to Dutch Square below.'
+        desc: 'The symmetrical double staircase leads directly to the first-floor reception hall, where the Dutch Governor of Malacca issued official proclamations to Dutch Square below.'
       },
       windows: {
-        badge: 'Pin 3 • Tropical Climate Adaptation',
+        badge: 'Pin 3 • Right Wing Ventilation',
         title: 'Heavy Teakwood Louvered Shutters',
         desc: 'Tall timber-framed windows fitted with adjustable wooden louvers allow cool sea breezes from the Straits of Malacca to circulate while blocking harsh equatorial sunlight and monsoon rain.'
       },
       roof: {
-        badge: 'Pin 4 • 17th-Century Dutch Roof Structure',
+        badge: 'Pin 4 • Upper Roof Structure',
         title: 'Steep Terracotta Clay-Tiled Roof',
         desc: 'Topped with traditional orange-red clay roof tiles and timber trusses designed to shed heavy tropical rainfall rapidly into perimeter drainage channels.'
       }
@@ -294,27 +293,54 @@
       'present': {
         badge: 'Present Day • UNESCO World Heritage Site',
         title: 'Iconic Crimson-Red Stadthuys',
-        desc: 'Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap numbered pins (1–4) on the building to inspect its architecture.',
+        desc: 'Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap pins 1–4 across the building to inspect each architectural part.',
         tint: null
       }
     };
 
-    // Automatically snap hotspot pins to the actual 3D bounding box of stadthuys.glb
+    // Spread pins across the full width, height, and depth of stadthuys.glb so none overlap
     function positionHotspotsOnModel() {
       if (!mv || !mv.getBoundingBoxCenter || !mv.getDimensions) return;
       const center = mv.getBoundingBoxCenter();
       const dim = mv.getDimensions();
 
-      const pins = {
-        'hs-facade':    `${(center.x - dim.x * 0.28).toFixed(3)}m ${(center.y + dim.y * 0.05).toFixed(3)}m ${(center.z + dim.z * 0.45).toFixed(3)}m`,
-        'hs-staircase': `${(center.x + dim.x * 0.05).toFixed(3)}m ${(center.y - dim.y * 0.12).toFixed(3)}m ${(center.z + dim.z * 0.48).toFixed(3)}m`,
-        'hs-windows':   `${(center.x + dim.x * 0.32).toFixed(3)}m ${(center.y + dim.y * 0.08).toFixed(3)}m ${(center.z + dim.z * 0.42).toFixed(3)}m`,
-        'hs-roof':      `${center.x.toFixed(3)}m ${(center.y + dim.y * 0.45).toFixed(3)}m ${center.z.toFixed(3)}m`
-      };
+      const spots = [
+        {
+          id: 'hs-facade',
+          name: 'hotspot-facade',
+          // Far left wing front wall
+          pos: `${(center.x - dim.x * 0.36).toFixed(3)}m ${(center.y + dim.y * 0.06).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        {
+          id: 'hs-staircase',
+          name: 'hotspot-staircase',
+          // Lower front center staircase
+          pos: `${(center.x + dim.x * 0.02).toFixed(3)}m ${(center.y - dim.y * 0.22).toFixed(3)}m ${(center.z + dim.z * 0.42).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        {
+          id: 'hs-windows',
+          name: 'hotspot-windows',
+          // Far right wing windows
+          pos: `${(center.x + dim.x * 0.38).toFixed(3)}m ${(center.y + dim.y * 0.12).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        {
+          id: 'hs-roof',
+          name: 'hotspot-roof',
+          // Top upper-right roof ridge
+          pos: `${(center.x + dim.x * 0.18).toFixed(3)}m ${(center.y + dim.y * 0.48).toFixed(3)}m ${center.z.toFixed(3)}m`,
+          normal: '0m 1m 0m'
+        }
+      ];
 
-      Object.entries(pins).forEach(([id, pos]) => {
-        const el = document.getElementById(id);
-        if (el) el.setAttribute('data-position', pos);
+      spots.forEach(s => {
+        const el = document.getElementById(s.id);
+        if (el) el.setAttribute('data-position', s.pos);
+        if (mv.updateHotspot) {
+          mv.updateHotspot({ name: s.name, position: s.pos, normal: s.normal });
+        }
       });
     }
 
@@ -331,7 +357,6 @@
       document.getElementById('eraDesc').textContent = info.desc;
       document.getElementById('resetInfoBtn').style.display = 'inline-block';
 
-      // Smoothly rotate camera to focus on the tapped building part
       if (orbit && mv) {
         mv.removeAttribute('auto-rotate');
         mv.cameraOrbit = orbit;
@@ -379,6 +404,8 @@
       }
       syncModelViewerFraming();
       positionHotspotsOnModel();
+      // Re-run once after framing settles so coordinates lock cleanly
+      setTimeout(positionHotspotsOnModel, 150);
       applyEraToModelViewer(currentEra);
     });
 
@@ -413,6 +440,7 @@
         mv.classList.remove('hidden');
         mv.classList.remove('ar-camera-active');
         syncModelViewerFraming();
+        positionHotspotsOnModel();
         infoCard.classList.remove('locked-hidden');
         eraBar.classList.remove('hidden');
       }
@@ -548,6 +576,7 @@
       mv.classList.add('ar-camera-active');
       syncModelViewerFraming();
       positionHotspotsOnModel();
+      setTimeout(positionHotspotsOnModel, 150);
 
       document.getElementById('infoCard').classList.remove('locked-hidden');
       document.getElementById('eraBar').classList.remove('hidden');
