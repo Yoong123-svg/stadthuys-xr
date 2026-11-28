@@ -156,13 +156,13 @@
   <!-- Mode Switcher -->
   <div class="hud-top">
     <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Explore</button>
-    <button id="btnScan" class="mode-btn" onclick="switchMode('scan')">2. Scan Building / Red AR</button>
+    <button id="btnScan" class="mode-btn" onclick="switchMode('scan')">2. Scan Building</button>
   </div>
 
   <!-- Scanner Target Reticle -->
   <div id="scanOverlay">
     <div class="reticle" id="reticleBox"></div>
-    <div class="scan-hint" id="scanHint">Point camera at Stadthuys (any angle) or Red facade...</div>
+    <div class="scan-hint" id="scanHint">Point camera at Stadthuys (any angle)...</div>
     <div class="scan-actions" id="scanActions">
       <button class="action-pill" id="bgToggleBtn" onclick="toggleCameraBackdrop()">🎥 Camera BG: ON</button>
       <button class="action-pill" onclick="resetScanner()">↻ Scan Again</button>
@@ -298,7 +298,6 @@
       }
     };
 
-    // Spread pins across the full width, height, and depth of stadthuys.glb so none overlap
     function positionHotspotsOnModel() {
       if (!mv || !mv.getBoundingBoxCenter || !mv.getDimensions) return;
       const center = mv.getBoundingBoxCenter();
@@ -308,28 +307,24 @@
         {
           id: 'hs-facade',
           name: 'hotspot-facade',
-          // Far left wing front wall
           pos: `${(center.x - dim.x * 0.36).toFixed(3)}m ${(center.y + dim.y * 0.06).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
         {
           id: 'hs-staircase',
           name: 'hotspot-staircase',
-          // Lower front center staircase
           pos: `${(center.x + dim.x * 0.02).toFixed(3)}m ${(center.y - dim.y * 0.22).toFixed(3)}m ${(center.z + dim.z * 0.42).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
         {
           id: 'hs-windows',
           name: 'hotspot-windows',
-          // Far right wing windows
           pos: `${(center.x + dim.x * 0.38).toFixed(3)}m ${(center.y + dim.y * 0.12).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
         {
           id: 'hs-roof',
           name: 'hotspot-roof',
-          // Top upper-right roof ridge
           pos: `${(center.x + dim.x * 0.18).toFixed(3)}m ${(center.y + dim.y * 0.48).toFixed(3)}m ${center.z.toFixed(3)}m`,
           normal: '0m 1m 0m'
         }
@@ -404,7 +399,6 @@
       }
       syncModelViewerFraming();
       positionHotspotsOnModel();
-      // Re-run once after framing settles so coordinates lock cleanly
       setTimeout(positionHotspotsOnModel, 150);
       applyEraToModelViewer(currentEra);
     });
@@ -513,7 +507,7 @@
 
       } else {
         usingMindAR = false;
-        hint.textContent = 'Scan Stadthuys photo or Red facade to open 3D View...';
+        hint.textContent = 'Scan Stadthuys photo to open 3D View...';
         await startLiveWebcamBackdrop();
         clearInterval(scanInterval);
         scanInterval = setInterval(detectCrimsonRed, 150);
@@ -544,9 +538,9 @@
       const redRatio = redPixelCount / totalPixels;
       if (redRatio > 0.25) {
         redFrames++;
-        document.getElementById('scanHint').textContent = `Scanning red facade... ${Math.min(100, redFrames * 25)}%`;
+        document.getElementById('scanHint').textContent = `Scanning facade... ${Math.min(100, redFrames * 25)}%`;
         if (redFrames >= 4) {
-          onScanSuccess('✓ Red Facade Detected — Tap Pins (1–4) or Drag 3D!');
+          onScanSuccess('✓ Stadthuys Detected — Tap Pins (1–4) or Drag 3D!');
         }
       } else {
         redFrames = Math.max(0, redFrames - 1);
