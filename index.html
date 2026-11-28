@@ -13,7 +13,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; color: #fff; touch-action: none; }
 
-    /* Hide MindAR's built-in white corner brackets so only our custom reticle shows */
     .mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility {
       display: none !important;
       visibility: hidden !important;
@@ -50,6 +49,28 @@
       touch-action: none;
     }
     model-viewer.ar-camera-active { background: transparent !important; }
+
+    /* 3D Hotspot Pins Attached to Building */
+    .hotspot-pin {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(15, 23, 42, 0.92); color: #fff;
+      border: 2px solid #f59e0b; border-radius: 999px;
+      padding: 4px 10px 4px 5px; font-size: 11px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+      transition: transform 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+    .hotspot-pin:hover, .hotspot-pin.selected {
+      background: #f59e0b; color: #000; transform: scale(1.1);
+    }
+    .hotspot-num {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #dc2626; color: #fff; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+    }
+    .hotspot-pin.selected .hotspot-num {
+      background: #0f172a; color: #fbbf24;
+    }
 
     /* MindAR Background Scanner */
     #mindarContainer {
@@ -88,20 +109,27 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
 
-    /* Historical Info Card */
+    /* Historical & Architectural Info Card */
     .info-card {
       position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
       width: min(92vw, 440px); z-index: 998;
-      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
       padding: 12px 15px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
     .info-card.locked-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 20px); }
+    .info-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;
+    }
     .info-badge {
       display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.06em; padding: 3px 8px; border-radius: 6px;
-      background: rgba(245, 158, 11, 0.2); color: #fbbf24; margin-bottom: 5px;
+      background: rgba(245, 158, 11, 0.2); color: #fbbf24;
+    }
+    .info-reset-link {
+      font-size: 11px; color: #94a3b8; background: none; border: none;
+      cursor: pointer; text-decoration: underline; display: none;
     }
     .info-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .info-desc { font-size: 12.5px; line-height: 1.42; color: #cbd5e1; }
@@ -141,7 +169,7 @@
     </div>
   </div>
 
-  <!-- Interactive Touchscreen 3D Model Viewer -->
+  <!-- Interactive Touchscreen 3D Model Viewer with On-Building Hotspots -->
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
@@ -157,18 +185,50 @@
       exposure="1.1"
       camera-orbit="0deg 75deg auto"
       alt="3D Reconstruction of The Stadthuys Melaka">
+
+      <!-- Hotspot 1: Main Facade -->
+      <button class="hotspot-pin" id="hs-facade" slot="hotspot-facade"
+        data-position="-0.8m 1.1m 0.6m" data-normal="0m 0m 1m"
+        onclick="selectHotspot('facade', '-35deg 75deg auto')">
+        <span class="hotspot-num">1</span> Main Facade
+      </button>
+
+      <!-- Hotspot 2: Twin Staircase & Balcony -->
+      <button class="hotspot-pin" id="hs-staircase" slot="hotspot-staircase"
+        data-position="0.1m 0.75m 0.75m" data-normal="0m 0m 1m"
+        onclick="selectHotspot('staircase', '15deg 78deg auto')">
+        <span class="hotspot-num">2</span> Twin Staircase
+      </button>
+
+      <!-- Hotspot 3: Louvered Windows -->
+      <button class="hotspot-pin" id="hs-windows" slot="hotspot-windows"
+        data-position="1.15m 1.15m 0.55m" data-normal="0m 0m 1m"
+        onclick="selectHotspot('windows', '42deg 72deg auto')">
+        <span class="hotspot-num">3</span> Dutch Shutters
+      </button>
+
+      <!-- Hotspot 4: Terracotta Roof -->
+      <button class="hotspot-pin" id="hs-roof" slot="hotspot-roof"
+        data-position="0m 1.85m 0m" data-normal="0m 1m 0m"
+        onclick="selectHotspot('roof', '0deg 48deg auto')">
+        <span class="hotspot-num">4</span> Terracotta Roof
+      </button>
+
     </model-viewer>
   </div>
 
   <!-- Multi-Angle MindAR Background Scanner -->
   <div id="mindarContainer" class="hidden"></div>
 
-  <!-- Historical Information Card -->
+  <!-- Historical & Architectural Information Card -->
   <div class="info-card" id="infoCard">
-    <div class="info-badge" id="eraBadge">Present Day • UNESCO World Heritage Site</div>
+    <div class="info-header">
+      <div class="info-badge" id="eraBadge">Present Day • UNESCO World Heritage Site</div>
+      <button class="info-reset-link" id="resetInfoBtn" onclick="clearHotspotSelection()">Show Era Overview</button>
+    </div>
     <div class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</div>
     <div class="info-desc" id="eraDesc">
-      Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Today it features its iconic crimson-red facade and houses the Museum of History and Ethnography.
+      Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap numbered pins (1–4) on the building to inspect its architecture.
     </div>
   </div>
 
@@ -194,24 +254,115 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const originalColors = new Map();
 
-    // Remove stray MindAR overlay nodes attached to document.body
+    // Architectural Hotspot Details
+    const HOTSPOT_DATA = {
+      facade: {
+        badge: 'Pin 1 • Dutch Colonial Masonry (1650)',
+        title: 'Thick Brick Walls & Lime Plaster Facade',
+        desc: 'Constructed using imported Dutch bricks and local laterite stone coated in lime plaster. Originally painted bright white by the Dutch VOC, it was repainted crimson-red in the 19th century.'
+      },
+      staircase: {
+        badge: 'Pin 2 • Ceremonial Entrance',
+        title: 'Grand Twin Staircase & Upper Gallery',
+        desc: 'The iconic symmetrical double staircase leads directly to the first-floor reception hall, where the Dutch Governor of Malacca issued official proclamations to Dutch Square below.'
+      },
+      windows: {
+        badge: 'Pin 3 • Tropical Climate Adaptation',
+        title: 'Heavy Teakwood Louvered Shutters',
+        desc: 'Tall timber-framed windows fitted with adjustable wooden louvers allow cool sea breezes from the Straits of Malacca to circulate while blocking harsh equatorial sunlight and monsoon rain.'
+      },
+      roof: {
+        badge: 'Pin 4 • 17th-Century Dutch Roof Structure',
+        title: 'Steep Terracotta Clay-Tiled Roof',
+        desc: 'Topped with traditional orange-red clay roof tiles and timber trusses designed to shed heavy tropical rainfall rapidly into perimeter drainage channels.'
+      }
+    };
+
+    const ERA_DATA = {
+      '1650': {
+        badge: '1650 • Dutch Colonial Era',
+        title: 'Original White Lime-Plaster Residence',
+        desc: 'Built in 1650 as the official residence of the Dutch Governor and Deputy Governor, The Stadthuys originally featured a bright white lime-plaster facade. Tap pins 1–4 on the model for building details.',
+        tint: [0.96, 0.95, 0.91, 1.0]
+      },
+      '1820': {
+        badge: '1820s • British Colonial Transition',
+        title: 'Ochre & Red Laterite Repainting',
+        desc: 'Following the Anglo-Dutch Treaty of 1824, British administrators converted the complex into administrative offices and the Malacca Free School. Tap pins 1–4 on the model for building details.',
+        tint: [0.82, 0.52, 0.34, 1.0]
+      },
+      'present': {
+        badge: 'Present Day • UNESCO World Heritage Site',
+        title: 'Iconic Crimson-Red Stadthuys',
+        desc: 'Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap numbered pins (1–4) on the building to inspect its architecture.',
+        tint: null
+      }
+    };
+
+    // Automatically snap hotspot pins to the actual 3D bounding box of stadthuys.glb
+    function positionHotspotsOnModel() {
+      if (!mv || !mv.getBoundingBoxCenter || !mv.getDimensions) return;
+      const center = mv.getBoundingBoxCenter();
+      const dim = mv.getDimensions();
+
+      const pins = {
+        'hs-facade':    `${(center.x - dim.x * 0.28).toFixed(3)}m ${(center.y + dim.y * 0.05).toFixed(3)}m ${(center.z + dim.z * 0.45).toFixed(3)}m`,
+        'hs-staircase': `${(center.x + dim.x * 0.05).toFixed(3)}m ${(center.y - dim.y * 0.12).toFixed(3)}m ${(center.z + dim.z * 0.48).toFixed(3)}m`,
+        'hs-windows':   `${(center.x + dim.x * 0.32).toFixed(3)}m ${(center.y + dim.y * 0.08).toFixed(3)}m ${(center.z + dim.z * 0.42).toFixed(3)}m`,
+        'hs-roof':      `${center.x.toFixed(3)}m ${(center.y + dim.y * 0.45).toFixed(3)}m ${center.z.toFixed(3)}m`
+      };
+
+      Object.entries(pins).forEach(([id, pos]) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('data-position', pos);
+      });
+    }
+
+    function selectHotspot(key, orbit) {
+      const info = HOTSPOT_DATA[key];
+      if (!info) return;
+
+      document.querySelectorAll('.hotspot-pin').forEach(p => p.classList.remove('selected'));
+      const activePin = document.getElementById(`hs-${key}`);
+      if (activePin) activePin.classList.add('selected');
+
+      document.getElementById('eraBadge').textContent = info.badge;
+      document.getElementById('eraTitle').textContent = info.title;
+      document.getElementById('eraDesc').textContent = info.desc;
+      document.getElementById('resetInfoBtn').style.display = 'inline-block';
+
+      // Smoothly rotate camera to focus on the tapped building part
+      if (orbit && mv) {
+        mv.removeAttribute('auto-rotate');
+        mv.cameraOrbit = orbit;
+      }
+    }
+
+    function clearHotspotSelection() {
+      document.querySelectorAll('.hotspot-pin').forEach(p => p.classList.remove('selected'));
+      document.getElementById('resetInfoBtn').style.display = 'none';
+      mv.setAttribute('auto-rotate', '');
+
+      const data = ERA_DATA[currentEra];
+      document.getElementById('eraBadge').textContent = data.badge;
+      document.getElementById('eraTitle').textContent = data.title;
+      document.getElementById('eraDesc').textContent = data.desc;
+    }
+
     function cleanMindAROverlays() {
       document.querySelectorAll('.mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility').forEach(el => {
         el.remove();
       });
     }
 
-    // Frame building cleanly above the bottom info card on mobile & centered on laptop
     function syncModelViewerFraming() {
       if (!mv) return;
       const isPortrait = window.innerHeight > window.innerWidth;
       if (isPortrait) {
         mv.setAttribute('field-of-view', '42deg');
-        mv.setAttribute('camera-target', 'auto auto auto');
-        mv.style.height = '74vh'; // Keeps model centered in the clear space above info card
+        mv.style.height = '74vh';
       } else {
         mv.setAttribute('field-of-view', '28deg');
-        mv.setAttribute('camera-target', 'auto auto auto');
         mv.style.height = '100vh';
       }
       mv.updateFraming && mv.updateFraming();
@@ -227,29 +378,9 @@
         });
       }
       syncModelViewerFraming();
+      positionHotspotsOnModel();
       applyEraToModelViewer(currentEra);
     });
-
-    const ERA_DATA = {
-      '1650': {
-        badge: '1650 • Dutch Colonial Era',
-        title: 'Original White Lime-Plaster Residence',
-        desc: 'Built in 1650 as the official residence of the Dutch Governor and Deputy Governor, The Stadthuys originally featured a bright white lime-plaster facade with heavy hardwood louvered shutters.',
-        tint: [0.96, 0.95, 0.91, 1.0]
-      },
-      '1820': {
-        badge: '1820s • British Colonial Transition',
-        title: 'Ochre & Red Laterite Repainting',
-        desc: 'Following the Anglo-Dutch Treaty of 1824, British administrators converted the complex into administrative offices and the Malacca Free School, repainting the exterior in warm ochre-red tones.',
-        tint: [0.82, 0.52, 0.34, 1.0]
-      },
-      'present': {
-        badge: 'Present Day • UNESCO World Heritage Site',
-        title: 'Iconic Crimson-Red Stadthuys',
-        desc: 'Preserved under PERZIM as a centerpiece of Melaka’s UNESCO World Heritage zone, its signature crimson-red walls attract millions of international and local visitors annually.',
-        tint: null
-      }
-    };
 
     async function startLiveWebcamBackdrop() {
       if (activeStream) return;
@@ -346,7 +477,7 @@
           document.querySelectorAll('.angle-target').forEach(el => {
             el.addEventListener('targetFound', () => {
               if (!isLockedOn) {
-                onScanSuccess('✓ Stadthuys Detected — Drag or Pinch to Explore 3D!');
+                onScanSuccess('✓ Stadthuys Detected — Tap Pins (1–4) or Drag 3D!');
               }
             });
           });
@@ -387,7 +518,7 @@
         redFrames++;
         document.getElementById('scanHint').textContent = `Scanning red facade... ${Math.min(100, redFrames * 25)}%`;
         if (redFrames >= 4) {
-          onScanSuccess('✓ Red Facade Detected — Drag or Pinch to Explore 3D!');
+          onScanSuccess('✓ Red Facade Detected — Tap Pins (1–4) or Drag 3D!');
         }
       } else {
         redFrames = Math.max(0, redFrames - 1);
@@ -416,6 +547,7 @@
       mv.classList.remove('hidden');
       mv.classList.add('ar-camera-active');
       syncModelViewerFraming();
+      positionHotspotsOnModel();
 
       document.getElementById('infoCard').classList.remove('locked-hidden');
       document.getElementById('eraBar').classList.remove('hidden');
@@ -478,12 +610,7 @@
       currentEra = era;
       document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-
-      const data = ERA_DATA[era];
-      document.getElementById('eraBadge').textContent = data.badge;
-      document.getElementById('eraTitle').textContent = data.title;
-      document.getElementById('eraDesc').textContent = data.desc;
-
+      clearHotspotSelection();
       applyEraToModelViewer(era);
     }
   </script>
