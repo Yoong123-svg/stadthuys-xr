@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Stadthuys XR — 3D Explorer & WebAR Scanner</title>
+  <title>The Stadthuys XR — 3D Exterior & Interior Explorer</title>
 
   <!-- Editorial Heritage Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,8 +18,8 @@
   <style>
     :root {
       --bg-obsidian: #070a11;
-      --glass-panel: rgba(11, 15, 25, 0.86);
-      --glass-border: rgba(212, 175, 55, 0.3);
+      --glass-panel: rgba(11, 15, 25, 0.88);
+      --glass-border: rgba(212, 175, 55, 0.32);
       --gold-primary: #d4af37;
       --gold-light: #f3e5ab;
       --crimson-accent: #9e2a2b;
@@ -38,13 +38,11 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Suppress default MindAR brackets */
     .mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility {
       display: none !important; visibility: hidden !important;
       opacity: 0 !important; pointer-events: none !important;
     }
 
-    /* Live AR Camera Layer */
     #cameraFeed {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       object-fit: cover; z-index: 1; display: none; pointer-events: none;
@@ -95,8 +93,8 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     .mode-btn {
-      border: none; padding: 7px 16px; border-radius: 999px; white-space: nowrap;
-      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+      border: none; padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 600;
       letter-spacing: 0.02em; cursor: pointer;
       background: transparent; color: var(--text-muted); transition: all 0.25s ease;
     }
@@ -104,6 +102,28 @@
       background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
       color: #fff; box-shadow: 0 4px 14px rgba(193, 18, 31, 0.45);
     }
+    .mode-btn.interior-active {
+      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
+      color: #080b12; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+    }
+
+    /* Interior Status Banner */
+    .interior-banner {
+      position: fixed; top: 102px; left: 50%; transform: translateX(-50%);
+      z-index: 998; display: none; align-items: center; gap: 8px;
+      background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-primary); border-radius: 999px;
+      padding: 5px 12px; font-size: 11px; font-weight: 600; color: var(--gold-light);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.55); white-space: nowrap;
+    }
+    .interior-banner.visible { display: flex; }
+    .banner-pill-btn {
+      background: rgba(212, 175, 55, 0.2); border: 1px solid var(--gold-primary);
+      color: #fff; font-size: 10.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .banner-pill-btn:hover { background: var(--gold-primary); color: #080b12; }
 
     /* Interactive 3D Viewport */
     .view-panel { width: 100vw; height: 100vh; position: relative; z-index: 10; transition: opacity 0.3s ease; }
@@ -119,7 +139,7 @@
     /* Architectural Hotspot Pins */
     .hotspot-pin {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(11, 15, 25, 0.9); backdrop-filter: blur(8px);
+      background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(8px);
       color: #fff; border: 1.5px solid var(--gold-primary); border-radius: 999px;
       padding: 3px 10px 3px 3px; font-size: 10.5px; font-weight: 600;
       letter-spacing: 0.02em; cursor: pointer;
@@ -209,7 +229,7 @@
     }
     .info-header {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; margin-bottom: 6px;
+      gap: 6px; margin-bottom: 6px; flex-wrap: wrap;
     }
     .info-badge {
       display: inline-flex; align-items: center; gap: 5px;
@@ -219,7 +239,7 @@
       border: 1px solid rgba(212, 175, 55, 0.25);
     }
     .card-controls {
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 5px;
     }
     .mini-ctrl-btn {
       background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
@@ -229,6 +249,9 @@
     .mini-ctrl-btn:hover { border-color: var(--gold-primary); color: var(--gold-primary); }
     .mini-ctrl-btn.speaking {
       background: rgba(212, 175, 55, 0.22); border-color: var(--gold-primary); color: var(--gold-light);
+    }
+    .mini-ctrl-btn.exit-interior {
+      background: rgba(193, 18, 31, 0.28); border-color: #f87171; color: #fecaca;
     }
     .info-title {
       font-family: var(--font-display); font-size: 15.5px; font-weight: 700;
@@ -273,15 +296,23 @@
 
   <!-- Top-Right Utility Controls -->
   <div class="hud-utility">
-    <button class="icon-btn" title="Reset 3D Camera Angle" onclick="resetCameraView()">⟲</button>
+    <button class="icon-btn" title="Exit Interior / Reset Camera" onclick="exitInteriorView()">⟲</button>
     <button class="icon-btn" id="toggleHudBtn" title="Hide/Show Info Panels" onclick="toggleCleanUI()">👁</button>
   </div>
 
-  <!-- Mode Switcher -->
+  <!-- Mode Switcher (Includes Direct Interior Walkthrough Button) -->
   <nav class="hud-top">
-    <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Explore</button>
-    <button id="btnScan" class="mode-btn" onclick="switchMode('scan')">2. Scan Building</button>
+    <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Exterior</button>
+    <button id="btnInterior" class="mode-btn" onclick="enterInteriorHall()">2. Inside View</button>
+    <button id="btnScan" class="mode-btn" onclick="switchMode('scan')">3. Scan AR</button>
   </nav>
+
+  <!-- Active Interior Cutaway Control Pill -->
+  <div class="interior-banner" id="interiorBanner">
+    <span>🏛️ Inside Building View</span>
+    <button class="banner-pill-btn" id="cutawayToggleBtn" onclick="toggleWallCutaway()">Walls: Cutaway ON</button>
+    <button class="banner-pill-btn" onclick="exitInteriorView()">↩ Outside</button>
+  </div>
 
   <!-- Precision Scanner Overlay -->
   <div id="scanOverlay">
@@ -295,7 +326,7 @@
     </div>
   </div>
 
-  <!-- Studio-Lit Interactive 3D Model Viewer -->
+  <!-- Studio-Lit Interactive 3D Model Viewer (Allows Close-Up Interior Camera Penetration) -->
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
@@ -307,42 +338,44 @@
       camera-controls
       touch-action="none"
       auto-rotate
-      auto-rotate-delay="1500"
-      rotation-per-second="14deg"
-      interpolation-decay="120"
+      auto-rotate-delay="1800"
+      rotation-per-second="12deg"
+      interpolation-decay="95"
+      min-camera-orbit="auto auto 0.05m"
+      min-field-of-view="12deg"
       environment-image="neutral"
       shadow-intensity="1.15"
       shadow-softness="0.85"
-      exposure="1.05"
+      exposure="1.12"
       camera-orbit="0deg 75deg auto"
       alt="3D Architectural Reconstruction of The Stadthuys Melaka">
 
-      <!-- Pin 1: Left Wing Main Facade -->
+      <!-- Pin 1: Left Wing -> Zooms Inside Dutch Governor's Council Chamber -->
       <button class="hotspot-pin" id="hs-facade" slot="hotspot-facade"
         data-position="-4m 2m 2m" data-normal="0m 0m 1m"
         onclick="selectHotspot(0)">
-        <span class="hotspot-num">1</span> Facade
+        <span class="hotspot-num">1</span> Left Wing
       </button>
 
-      <!-- Pin 2: Lower Center Twin Staircase -->
+      <!-- Pin 2: Center Entrance -> Zooms Inside Grand Staircase Foyer -->
       <button class="hotspot-pin" id="hs-staircase" slot="hotspot-staircase"
         data-position="0m 0.5m 2.5m" data-normal="0m 0m 1m"
         onclick="selectHotspot(1)">
-        <span class="hotspot-num">2</span> Staircase
+        <span class="hotspot-num">2</span> Entrance Hall
       </button>
 
-      <!-- Pin 3: Right Wing Louvered Shutters -->
+      <!-- Pin 3: Right Wing -> Zooms Inside Ethnography Gallery -->
       <button class="hotspot-pin" id="hs-windows" slot="hotspot-windows"
         data-position="4m 2.5m 2m" data-normal="0m 0m 1m"
         onclick="selectHotspot(2)">
-        <span class="hotspot-num">3</span> Shutters
+        <span class="hotspot-num">3</span> East Gallery
       </button>
 
-      <!-- Pin 4: Upper Terracotta Roof -->
+      <!-- Pin 4: Upper Level -> Zooms Inside Timber Truss Attic -->
       <button class="hotspot-pin" id="hs-roof" slot="hotspot-roof"
         data-position="2m 5m 0m" data-normal="0m 1m 0m"
         onclick="selectHotspot(3)">
-        <span class="hotspot-num">4</span> Roof
+        <span class="hotspot-num">4</span> Upper Hall
       </button>
 
     </model-viewer>
@@ -357,14 +390,14 @@
       <div class="info-badge" id="eraBadge">Present Day • UNESCO Heritage</div>
       <div class="card-controls">
         <button class="mini-ctrl-btn" id="audioGuideBtn" onclick="toggleAudioGuide()">🔊 Audio</button>
-        <button class="mini-ctrl-btn" title="Previous Feature" onclick="stepHotspot(-1)">‹</button>
-        <button class="mini-ctrl-btn" title="Next Feature" onclick="stepHotspot(1)">›</button>
-        <button class="mini-ctrl-btn" id="resetInfoBtn" style="display:none;" onclick="clearHotspotSelection()">Overview</button>
+        <button class="mini-ctrl-btn" title="Previous Room" onclick="stepHotspot(-1)">‹</button>
+        <button class="mini-ctrl-btn" title="Next Room" onclick="stepHotspot(1)">›</button>
+        <button class="mini-ctrl-btn exit-interior" id="resetInfoBtn" style="display:none;" onclick="exitInteriorView()">↩ Exit Inside</button>
       </div>
     </div>
     <h2 class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</h2>
     <p class="info-desc" id="eraDesc">
-      Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap pins 1–4 across the building or use ‹ › to inspect its architecture.
+      Tap any section pin (1–4) or "2. Inside View" to zoom directly inside the building and inspect its interior rooms and colonial structure.
     </p>
   </section>
 
@@ -385,42 +418,52 @@
     let usingMindAR = false;
     let showLiveCamBG = true;
     let isUIHidden = false;
-    let modelLoaded = false;
+    let isInsideBuilding = false;
+    let isWallCutaway = true;
 
     const mv = document.getElementById('stadthuysMV');
     const video = document.getElementById('cameraFeed');
     const canvas = document.getElementById('colorCanvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const originalColors = new Map();
+    const originalMaterials = new Map();
 
+    // Each section pin zooms the camera inside that specific wing/room of the building
     const HOTSPOTS = [
       {
         key: 'facade',
-        orbit: '-35deg 75deg auto',
-        badge: '01 / 04 • Dutch Colonial Masonry',
-        title: 'Thick Dutch Brick & Lime Plaster Facade',
-        desc: 'Constructed using imported Dutch bricks and local laterite stone coated in lime plaster. Originally painted bright white by the Dutch VOC, it was repainted crimson-red in the 19th century.'
+        targetOffset: [-0.30, 0.02, 0.02], // Left wing interior chamber
+        zoomRadiusFactor: 0.24,
+        orbitAngles: '-28deg 82deg',
+        badge: 'Room 01 / 04 • Inside Left Wing',
+        title: 'Dutch Governor’s Council Chamber',
+        desc: 'Zoomed inside the West Wing: thick lime-plastered brick walls insulate the interior council hall, where Dutch VOC officials held administrative assemblies in the 17th century.'
       },
       {
         key: 'staircase',
-        orbit: '12deg 78deg auto',
-        badge: '02 / 04 • Ceremonial Entrance',
-        title: 'Grand Twin Staircase & Upper Gallery',
-        desc: 'The symmetrical double staircase leads directly to the first-floor reception hall, where the Dutch Governor of Malacca issued official proclamations to Dutch Square below.'
+        targetOffset: [0.0, -0.05, 0.08], // Central foyer & grand staircase interior
+        zoomRadiusFactor: 0.22,
+        orbitAngles: '8deg 84deg',
+        badge: 'Room 02 / 04 • Inside Central Foyer',
+        title: 'Grand Ceremonial Staircase & Reception Hall',
+        desc: 'Zoomed inside the main entrance: heavy timber beams and wide hardwood floorboards connect the twin exterior staircase to the central reception gallery.'
       },
       {
         key: 'windows',
-        orbit: '42deg 72deg auto',
-        badge: '03 / 04 • Tropical Adaptation',
-        title: 'Heavy Teakwood Louvered Shutters',
-        desc: 'Tall timber-framed windows fitted with adjustable wooden louvers allow cool sea breezes from the Straits of Malacca to circulate while blocking harsh equatorial sunlight and monsoon rain.'
+        targetOffset: [0.30, 0.04, 0.02], // Right wing interior gallery
+        zoomRadiusFactor: 0.24,
+        orbitAngles: '34deg 80deg',
+        badge: 'Room 03 / 04 • Inside East Wing',
+        title: 'Louvered Gallery & Ethnography Rooms',
+        desc: 'Zoomed inside the East Wing: tall teakwood louvered shutters filter tropical daylight across the inner corridors while drawing cool sea breezes through the rooms.'
       },
       {
         key: 'roof',
-        orbit: '0deg 48deg auto',
-        badge: '04 / 04 • 17th-Century Roofcraft',
-        title: 'Steep Terracotta Clay-Tiled Roof',
-        desc: 'Topped with traditional orange-red clay roof tiles and timber trusses designed to shed heavy tropical rainfall rapidly into perimeter drainage channels.'
+        targetOffset: [0.05, 0.26, 0.0], // Upper floor & roof truss interior
+        zoomRadiusFactor: 0.26,
+        orbitAngles: '0deg 74deg',
+        badge: 'Room 04 / 04 • Inside Upper Level',
+        title: 'Upper Timber Hall & Clay-Tile Roof Structure',
+        desc: 'Zoomed into the upper level: supported by massive tropical hardwood joists and steep pitched rafters built to withstand Malacca’s monsoon storms.'
       }
     ];
 
@@ -428,27 +471,25 @@
       '1650': {
         badge: '1650 • Dutch Colonial Era',
         title: 'Original White Lime-Plaster Residence',
-        desc: 'Built in 1650 as the official residence of the Dutch Governor and Deputy Governor, The Stadthuys originally featured a bright white lime-plaster facade. Tap pins 1–4 to inspect details.',
+        desc: 'Built in 1650 as the Dutch Governor’s residence. Tap pins 1–4 on any section to zoom inside the rooms and inspect the interior structure.',
         tint: [0.96, 0.95, 0.91, 1.0]
       },
       '1820': {
         badge: '1820s • British Colonial Transition',
         title: 'Ochre & Red Laterite Repainting',
-        desc: 'Following the Anglo-Dutch Treaty of 1824, British administrators converted the complex into administrative offices and the Malacca Free School. Tap pins 1–4 to inspect details.',
+        desc: 'Converted into British administrative offices and the Malacca Free School after 1824. Tap pins 1–4 on any section to zoom inside the building.',
         tint: [0.82, 0.52, 0.34, 1.0]
       },
       'present': {
         badge: 'Present Day • UNESCO Heritage',
         title: 'The Stadthuys (Melaka Heritage Museum)',
-        desc: 'Constructed in 1650, The Stadthuys is the oldest surviving Dutch colonial building in Southeast Asia. Tap pins 1–4 across the building or use ‹ › to inspect its architecture.',
+        desc: 'Tap any section pin (1–4) or "2. Inside View" to zoom directly inside the building and inspect its interior rooms and colonial structure.',
         tint: null
       }
     };
 
     function stopSpeech() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const btn = document.getElementById('audioGuideBtn');
       if (btn) {
         btn.classList.remove('speaking');
@@ -469,8 +510,6 @@
       const desc = document.getElementById('eraDesc').textContent;
       const utterance = new SpeechSynthesisUtterance(`${title}. ${desc}`);
       utterance.rate = 0.96;
-      utterance.pitch = 1.0;
-
       utterance.onend = () => stopSpeech();
       utterance.onerror = () => stopSpeech();
 
@@ -481,21 +520,107 @@
 
     function toggleCleanUI() {
       isUIHidden = !isUIHidden;
-      const btn = document.getElementById('toggleHudBtn');
-      const infoCard = document.getElementById('infoCard');
-      const eraBar = document.getElementById('eraBar');
-
-      btn.classList.toggle('active', isUIHidden);
-      infoCard.classList.toggle('ui-hidden', isUIHidden);
-      eraBar.classList.toggle('ui-hidden', isUIHidden);
+      document.getElementById('toggleHudBtn').classList.toggle('active', isUIHidden);
+      document.getElementById('infoCard').classList.toggle('ui-hidden', isUIHidden);
+      document.getElementById('eraBar').classList.toggle('ui-hidden', isUIHidden);
     }
 
-    function resetCameraView() {
-      clearHotspotSelection();
+    // Apply or remove X-Ray / Cutaway transparency so interior spaces are clearly visible when zoomed inside
+    function updateModelMaterials() {
+      if (!mv || !mv.model || !mv.model.materials) return;
+      const eraTint = ERA_DATA[currentEra].tint;
+
+      mv.model.materials.forEach((mat, index) => {
+        const saved = originalMaterials.get(index);
+        if (!saved) return;
+
+        const name = (mat.name || '').toLowerCase();
+        const isInteriorPart = name.includes('floor') || name.includes('stair') || name.includes('wood') || name.includes('furniture') || name.includes('interior') || name.includes('beam');
+        const isOuterShell = !isInteriorPart;
+
+        let baseColor = eraTint && isOuterShell ? [...eraTint] : [...saved.color];
+
+        if (isInsideBuilding && isWallCutaway && isOuterShell) {
+          // Make outer facade & roof semi-transparent architectural glass so user sees clearly inside
+          mat.setAlphaMode('BLEND');
+          baseColor[3] = 0.20;
+        } else {
+          mat.setAlphaMode(saved.alphaMode || 'OPAQUE');
+          baseColor[3] = saved.color[3];
+        }
+
+        mat.pbrMetallicRoughness.setBaseColorFactor(baseColor);
+      });
+    }
+
+    function toggleWallCutaway() {
+      isWallCutaway = !isWallCutaway;
+      const btn = document.getElementById('cutawayToggleBtn');
+      btn.textContent = isWallCutaway ? 'Walls: Cutaway ON' : 'Walls: Solid';
+      updateModelMaterials();
+    }
+
+    // Zoom camera smoothly inside a specific building section
+    function zoomInsideSection(targetOffset, radiusFactor, orbitAngles) {
+      isInsideBuilding = true;
+      document.getElementById('btn3D').classList.remove('active');
+      document.getElementById('btnInterior').classList.add('interior-active');
+      document.getElementById('interiorBanner').classList.add('visible');
+      document.getElementById('resetInfoBtn').style.display = 'inline-block';
+
+      updateModelMaterials();
+
+      if (!mv || !mv.getBoundingBoxCenter || !mv.getDimensions) return;
+      const center = mv.getBoundingBoxCenter();
+      const dim = mv.getDimensions();
+      const maxDim = Math.max(dim.x, dim.y, dim.z) || 5;
+
+      const tx = center.x + dim.x * targetOffset[0];
+      const ty = center.y + dim.y * targetOffset[1];
+      const tz = center.z + dim.z * targetOffset[2];
+      const insideRadius = Math.max(0.25, maxDim * radiusFactor);
+
+      mv.removeAttribute('auto-rotate');
+      mv.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${tz.toFixed(3)}m`;
+      mv.cameraOrbit = `${orbitAngles} ${insideRadius.toFixed(3)}m`;
+      mv.fieldOfView = '52deg';
+    }
+
+    // Direct button "2. Inside View" -> zooms right into the central interior hall
+    function enterInteriorHall() {
+      if (document.getElementById('btnScan').classList.contains('active')) {
+        switchMode('3d');
+      }
+      selectHotspot(1); // Zoom into Central Entrance Hall
+    }
+
+    // Exit interior zoom and return to full exterior building view
+    function exitInteriorView() {
+      stopSpeech();
+      isInsideBuilding = false;
+      currentHotspotIndex = -1;
+
+      document.querySelectorAll('.hotspot-pin').forEach(p => p.classList.remove('selected'));
+      document.getElementById('resetInfoBtn').style.display = 'none';
+      document.getElementById('interiorBanner').classList.remove('visible');
+      document.getElementById('btnInterior').classList.remove('interior-active');
+      if (!document.getElementById('btnScan').classList.contains('active')) {
+        document.getElementById('btn3D').classList.add('active');
+      }
+
+      updateModelMaterials();
+
       if (mv) {
+        mv.cameraTarget = 'auto auto auto';
         mv.cameraOrbit = '0deg 75deg auto';
+        syncModelViewerFraming();
         mv.setAttribute('auto-rotate', '');
       }
+
+      const data = ERA_DATA[currentEra];
+      document.getElementById('eraBadge').textContent = data.badge;
+      document.getElementById('eraTitle').textContent = data.title;
+      document.getElementById('eraDesc').textContent = data.desc;
     }
 
     function positionHotspotsOnModel() {
@@ -552,12 +677,9 @@
       document.getElementById('eraBadge').textContent = info.badge;
       document.getElementById('eraTitle').textContent = info.title;
       document.getElementById('eraDesc').textContent = info.desc;
-      document.getElementById('resetInfoBtn').style.display = 'inline-block';
 
-      if (mv) {
-        mv.removeAttribute('auto-rotate');
-        mv.cameraOrbit = info.orbit;
-      }
+      // Zoom right into the selected section's interior room
+      zoomInsideSection(info.targetOffset, info.zoomRadiusFactor, info.orbitAngles);
     }
 
     function stepHotspot(delta) {
@@ -569,19 +691,6 @@
       }
     }
 
-    function clearHotspotSelection() {
-      stopSpeech();
-      currentHotspotIndex = -1;
-      document.querySelectorAll('.hotspot-pin').forEach(p => p.classList.remove('selected'));
-      document.getElementById('resetInfoBtn').style.display = 'none';
-      mv.setAttribute('auto-rotate', '');
-
-      const data = ERA_DATA[currentEra];
-      document.getElementById('eraBadge').textContent = data.badge;
-      document.getElementById('eraTitle').textContent = data.title;
-      document.getElementById('eraDesc').textContent = data.desc;
-    }
-
     function cleanMindAROverlays() {
       document.querySelectorAll('.mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility').forEach(el => {
         el.remove();
@@ -589,7 +698,7 @@
     }
 
     function syncModelViewerFraming() {
-      if (!mv) return;
+      if (!mv || isInsideBuilding) return;
       const isPortrait = window.innerHeight > window.innerWidth;
       if (isPortrait) {
         mv.setAttribute('field-of-view', '42deg');
@@ -604,24 +713,26 @@
     window.addEventListener('resize', syncModelViewerFraming);
 
     mv.addEventListener('load', () => {
-      modelLoaded = true;
-      originalColors.clear();
+      originalMaterials.clear();
       if (mv.model && mv.model.materials) {
         mv.model.materials.forEach((mat, index) => {
-          originalColors.set(index, [...mat.pbrMetallicRoughness.baseColorFactor]);
+          originalMaterials.set(index, {
+            color: [...mat.pbrMetallicRoughness.baseColorFactor],
+            alphaMode: mat.alphaMode || 'OPAQUE'
+          });
         });
       }
       syncModelViewerFraming();
       positionHotspotsOnModel();
       setTimeout(positionHotspotsOnModel, 150);
-      applyEraToModelViewer(currentEra);
+      updateModelMaterials();
 
       // Apply pending deep-link pin if opened via ?pin=0..3
       const params = new URLSearchParams(window.location.search);
       const pinParam = params.get('pin');
       if (pinParam !== null && !isNaN(parseInt(pinParam, 10))) {
         const pinIdx = Math.max(0, Math.min(3, parseInt(pinParam, 10)));
-        setTimeout(() => selectHotspot(pinIdx), 220);
+        setTimeout(() => selectHotspot(pinIdx), 250);
       }
     });
 
@@ -643,12 +754,15 @@
       stopSpeech();
       const btn3D = document.getElementById('btn3D');
       const btnScan = document.getElementById('btnScan');
+      const btnInterior = document.getElementById('btnInterior');
       const infoCard = document.getElementById('infoCard');
       const eraBar = document.getElementById('eraBar');
 
       if (mode === 'scan') {
         btnScan.classList.add('active');
         btn3D.classList.remove('active');
+        btnInterior.classList.remove('interior-active');
+        document.getElementById('interiorBanner').classList.remove('visible');
         await resetScanner();
       } else {
         stopAllScanners();
@@ -656,8 +770,7 @@
         btnScan.classList.remove('active');
         mv.classList.remove('hidden');
         mv.classList.remove('ar-camera-active');
-        syncModelViewerFraming();
-        positionHotspotsOnModel();
+        exitInteriorView();
         infoCard.classList.remove('locked-hidden');
         eraBar.classList.remove('hidden');
       }
@@ -725,7 +838,7 @@
           document.querySelectorAll('.angle-target').forEach(el => {
             el.addEventListener('targetFound', () => {
               if (!isLockedOn) {
-                onScanSuccess('✓ Heritage Landmark Verified — Explore 3D');
+                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) to Enter Inside');
               }
             });
           });
@@ -766,7 +879,7 @@
         redFrames++;
         document.getElementById('scanHint').textContent = `Analyzing architectural target... ${Math.min(100, redFrames * 25)}%`;
         if (redFrames >= 4) {
-          onScanSuccess('✓ Heritage Landmark Verified — Explore 3D');
+          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) to Enter Inside');
         }
       } else {
         redFrames = Math.max(0, redFrames - 1);
@@ -840,32 +953,14 @@
       cleanMindAROverlays();
     }
 
-    function applyEraToModelViewer(era) {
-      const data = ERA_DATA[era];
-      if (!mv || !mv.model || !mv.model.materials) return;
-
-      mv.model.materials.forEach((mat, index) => {
-        const name = (mat.name || '').toLowerCase();
-        const isWall = !name || name.includes('wall') || name.includes('plaster') || name.includes('material') || mv.model.materials.length === 1;
-        if (!isWall) return;
-
-        if (data.tint === null && originalColors.has(index)) {
-          mat.pbrMetallicRoughness.setBaseColorFactor(originalColors.get(index));
-        } else if (data.tint !== null) {
-          mat.pbrMetallicRoughness.setBaseColorFactor(data.tint);
-        }
-      });
-    }
-
     function setEra(era, btn) {
       currentEra = era;
       document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      clearHotspotSelection();
-      applyEraToModelViewer(era);
+      exitInteriorView();
     }
 
-    // Handle deep-link query parameters from index.html menu (?mode=scan, ?era=1650, ?pin=0)
+    // Handle deep-link query parameters from index.html (?mode=scan, ?mode=inside, ?era=1650, ?pin=0)
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const mode = params.get('mode');
@@ -873,6 +968,8 @@
 
       if (mode === 'scan') {
         switchMode('scan');
+      } else if (mode === 'inside') {
+        mv.addEventListener('load', () => setTimeout(() => enterInteriorHall(), 250), { once: true });
       }
       if (era && ['1650', '1820', 'present'].includes(era)) {
         const eraBtns = document.querySelectorAll('.era-btn');
