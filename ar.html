@@ -136,14 +136,14 @@
     }
     model-viewer.ar-camera-active { background: transparent !important; }
 
-    /* Architectural Hotspot Pins */
+    /* High-Contrast Architectural Hotspot Pins */
     .hotspot-pin {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(8px);
+      background: rgba(8, 11, 18, 0.95); backdrop-filter: blur(8px);
       color: #fff; border: 1.5px solid var(--gold-primary); border-radius: 999px;
       padding: 3px 10px 3px 3px; font-size: 10.5px; font-weight: 600;
-      letter-spacing: 0.02em; cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.65), 0 0 0 2px rgba(212, 175, 55, 0.15);
+      letter-spacing: 0.02em; cursor: pointer; z-index: 30;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.75), 0 0 0 2px rgba(212, 175, 55, 0.18);
       transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
     }
@@ -296,11 +296,11 @@
 
   <!-- Top-Right Utility Controls -->
   <div class="hud-utility">
-    <button class="icon-btn" title="Exit Interior / Reset Camera" onclick="exitInteriorView()">⟲</button>
+    <button class="icon-btn" title="Exit Interior / Reset Camera" onclick="resetToExteriorOverview()">⟲</button>
     <button class="icon-btn" id="toggleHudBtn" title="Hide/Show Info Panels" onclick="toggleCleanUI()">👁</button>
   </div>
 
-  <!-- Mode Switcher (Includes Direct Interior Walkthrough Button) -->
+  <!-- Mode Switcher -->
   <nav class="hud-top">
     <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Exterior</button>
     <button id="btnInterior" class="mode-btn" onclick="enterInteriorHall()">2. Inside View</button>
@@ -326,7 +326,7 @@
     </div>
   </div>
 
-  <!-- Studio-Lit Interactive 3D Model Viewer (Allows Close-Up Interior Camera Penetration) -->
+  <!-- Studio-Lit Interactive 3D Model Viewer -->
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
@@ -344,34 +344,34 @@
       min-camera-orbit="auto auto 0.05m"
       min-field-of-view="12deg"
       environment-image="neutral"
-      shadow-intensity="1.15"
+      shadow-intensity="1.25"
       shadow-softness="0.85"
-      exposure="1.12"
+      exposure="0.85"
       camera-orbit="0deg 75deg auto"
       alt="3D Architectural Reconstruction of The Stadthuys Melaka">
 
-      <!-- Pin 1: Left Wing -> Zooms Inside Dutch Governor's Council Chamber -->
+      <!-- Pin 1: Left Wing -->
       <button class="hotspot-pin" id="hs-facade" slot="hotspot-facade"
         data-position="-4m 2m 2m" data-normal="0m 0m 1m"
         onclick="selectHotspot(0)">
         <span class="hotspot-num">1</span> Left Wing
       </button>
 
-      <!-- Pin 2: Center Entrance -> Zooms Inside Grand Staircase Foyer -->
+      <!-- Pin 2: Center Entrance -->
       <button class="hotspot-pin" id="hs-staircase" slot="hotspot-staircase"
         data-position="0m 0.5m 2.5m" data-normal="0m 0m 1m"
         onclick="selectHotspot(1)">
         <span class="hotspot-num">2</span> Entrance Hall
       </button>
 
-      <!-- Pin 3: Right Wing -> Zooms Inside Ethnography Gallery -->
+      <!-- Pin 3: Right Wing -->
       <button class="hotspot-pin" id="hs-windows" slot="hotspot-windows"
         data-position="4m 2.5m 2m" data-normal="0m 0m 1m"
         onclick="selectHotspot(2)">
         <span class="hotspot-num">3</span> East Gallery
       </button>
 
-      <!-- Pin 4: Upper Level -> Zooms Inside Timber Truss Attic -->
+      <!-- Pin 4: Upper Level -->
       <button class="hotspot-pin" id="hs-roof" slot="hotspot-roof"
         data-position="2m 5m 0m" data-normal="0m 1m 0m"
         onclick="selectHotspot(3)">
@@ -397,7 +397,7 @@
     </div>
     <h2 class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</h2>
     <p class="info-desc" id="eraDesc">
-      Tap any section pin (1–4) or "2. Inside View" to zoom directly inside the building and inspect its interior rooms and colonial structure.
+      Tap "2. Inside View" or pins 1–4 to reveal the building's interior rooms through cutaway walls—pinch or scroll manually whenever you want to zoom closer.
     </p>
   </section>
 
@@ -427,63 +427,50 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const originalMaterials = new Map();
 
-    // Each section pin zooms the camera inside that specific wing/room of the building
     const HOTSPOTS = [
       {
         key: 'facade',
-        targetOffset: [-0.30, 0.02, 0.02], // Left wing interior chamber
-        zoomRadiusFactor: 0.24,
-        orbitAngles: '-28deg 82deg',
         badge: 'Room 01 / 04 • Inside Left Wing',
         title: 'Dutch Governor’s Council Chamber',
-        desc: 'Zoomed inside the West Wing: thick lime-plastered brick walls insulate the interior council hall, where Dutch VOC officials held administrative assemblies in the 17th century.'
+        desc: 'West Wing interior: thick lime-plastered brick walls insulate the council hall where Dutch VOC officials held administrative assemblies in the 17th century.'
       },
       {
         key: 'staircase',
-        targetOffset: [0.0, -0.05, 0.08], // Central foyer & grand staircase interior
-        zoomRadiusFactor: 0.22,
-        orbitAngles: '8deg 84deg',
         badge: 'Room 02 / 04 • Inside Central Foyer',
         title: 'Grand Ceremonial Staircase & Reception Hall',
-        desc: 'Zoomed inside the main entrance: heavy timber beams and wide hardwood floorboards connect the twin exterior staircase to the central reception gallery.'
+        desc: 'Main entrance interior: heavy timber beams and wide hardwood floorboards connect the twin exterior staircase to the central reception gallery.'
       },
       {
         key: 'windows',
-        targetOffset: [0.30, 0.04, 0.02], // Right wing interior gallery
-        zoomRadiusFactor: 0.24,
-        orbitAngles: '34deg 80deg',
         badge: 'Room 03 / 04 • Inside East Wing',
         title: 'Louvered Gallery & Ethnography Rooms',
-        desc: 'Zoomed inside the East Wing: tall teakwood louvered shutters filter tropical daylight across the inner corridors while drawing cool sea breezes through the rooms.'
+        desc: 'East Wing interior: tall teakwood louvered shutters filter tropical daylight across the inner corridors while drawing cool sea breezes through the rooms.'
       },
       {
         key: 'roof',
-        targetOffset: [0.05, 0.26, 0.0], // Upper floor & roof truss interior
-        zoomRadiusFactor: 0.26,
-        orbitAngles: '0deg 74deg',
         badge: 'Room 04 / 04 • Inside Upper Level',
         title: 'Upper Timber Hall & Clay-Tile Roof Structure',
-        desc: 'Zoomed into the upper level: supported by massive tropical hardwood joists and steep pitched rafters built to withstand Malacca’s monsoon storms.'
+        desc: 'Upper level interior: supported by massive tropical hardwood joists and steep pitched rafters built to withstand Malacca’s monsoon storms.'
       }
     ];
 
     const ERA_DATA = {
       '1650': {
         badge: '1650 • Dutch Colonial Era',
-        title: 'Original White Lime-Plaster Residence',
-        desc: 'Built in 1650 as the Dutch Governor’s residence. Tap pins 1–4 on any section to zoom inside the rooms and inspect the interior structure.',
-        tint: [0.96, 0.95, 0.91, 1.0]
+        title: 'Weathered Lime-Plaster & Stone Residence',
+        desc: 'Built in 1650 as the Dutch Governor’s residence. Tap "2. Inside View" or pins 1–4 to inspect the interior layout through cutaway walls.',
+        tint: [0.52, 0.50, 0.47, 1.0]
       },
       '1820': {
         badge: '1820s • British Colonial Transition',
         title: 'Ochre & Red Laterite Repainting',
-        desc: 'Converted into British administrative offices and the Malacca Free School after 1824. Tap pins 1–4 on any section to zoom inside the building.',
-        tint: [0.82, 0.52, 0.34, 1.0]
+        desc: 'Converted into British administrative offices and the Malacca Free School after 1824. Tap "2. Inside View" or pins 1–4 to inspect inside.',
+        tint: [0.76, 0.46, 0.30, 1.0]
       },
       'present': {
         badge: 'Present Day • UNESCO Heritage',
         title: 'The Stadthuys (Melaka Heritage Museum)',
-        desc: 'Tap any section pin (1–4) or "2. Inside View" to zoom directly inside the building and inspect its interior rooms and colonial structure.',
+        desc: 'Tap "2. Inside View" or pins 1–4 to reveal the building’s interior rooms through cutaway walls—pinch or scroll manually whenever you want to zoom closer.',
         tint: null
       }
     };
@@ -525,7 +512,7 @@
       document.getElementById('eraBar').classList.toggle('ui-hidden', isUIHidden);
     }
 
-    // Apply or remove X-Ray / Cutaway transparency so interior spaces are clearly visible when zoomed inside
+    // Apply era tint and cutaway transparency without altering camera zoom
     function updateModelMaterials() {
       if (!mv || !mv.model || !mv.model.materials) return;
       const eraTint = ERA_DATA[currentEra].tint;
@@ -541,7 +528,6 @@
         let baseColor = eraTint && isOuterShell ? [...eraTint] : [...saved.color];
 
         if (isInsideBuilding && isWallCutaway && isOuterShell) {
-          // Make outer facade & roof semi-transparent architectural glass so user sees clearly inside
           mat.setAlphaMode('BLEND');
           baseColor[3] = 0.20;
         } else {
@@ -560,41 +546,27 @@
       updateModelMaterials();
     }
 
-    // Zoom camera smoothly inside a specific building section
-    function zoomInsideSection(targetOffset, radiusFactor, orbitAngles) {
+    // Enable interior cutaway view while keeping the current camera distance/zoom unchanged
+    function activateInteriorCutaway() {
       isInsideBuilding = true;
+      isWallCutaway = true;
+      document.getElementById('cutawayToggleBtn').textContent = 'Walls: Cutaway ON';
       document.getElementById('btn3D').classList.remove('active');
       document.getElementById('btnInterior').classList.add('interior-active');
       document.getElementById('interiorBanner').classList.add('visible');
       document.getElementById('resetInfoBtn').style.display = 'inline-block';
 
       updateModelMaterials();
-
-      if (!mv || !mv.getBoundingBoxCenter || !mv.getDimensions) return;
-      const center = mv.getBoundingBoxCenter();
-      const dim = mv.getDimensions();
-      const maxDim = Math.max(dim.x, dim.y, dim.z) || 5;
-
-      const tx = center.x + dim.x * targetOffset[0];
-      const ty = center.y + dim.y * targetOffset[1];
-      const tz = center.z + dim.z * targetOffset[2];
-      const insideRadius = Math.max(0.25, maxDim * radiusFactor);
-
-      mv.removeAttribute('auto-rotate');
-      mv.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${tz.toFixed(3)}m`;
-      mv.cameraOrbit = `${orbitAngles} ${insideRadius.toFixed(3)}m`;
-      mv.fieldOfView = '52deg';
     }
 
-    // Direct button "2. Inside View" -> zooms right into the central interior hall
     function enterInteriorHall() {
       if (document.getElementById('btnScan').classList.contains('active')) {
         switchMode('3d');
       }
-      selectHotspot(1); // Zoom into Central Entrance Hall
+      selectHotspot(1);
     }
 
-    // Exit interior zoom and return to full exterior building view
+    // Return to solid exterior walls without jumping the camera unless reset is clicked
     function exitInteriorView() {
       stopSpeech();
       isInsideBuilding = false;
@@ -611,9 +583,6 @@
       updateModelMaterials();
 
       if (mv) {
-        mv.cameraTarget = 'auto auto auto';
-        mv.cameraOrbit = '0deg 75deg auto';
-        syncModelViewerFraming();
         mv.setAttribute('auto-rotate', '');
       }
 
@@ -621,6 +590,15 @@
       document.getElementById('eraBadge').textContent = data.badge;
       document.getElementById('eraTitle').textContent = data.title;
       document.getElementById('eraDesc').textContent = data.desc;
+    }
+
+    function resetToExteriorOverview() {
+      exitInteriorView();
+      if (mv) {
+        mv.cameraTarget = 'auto auto auto';
+        mv.cameraOrbit = '0deg 75deg auto';
+        syncModelViewerFraming();
+      }
     }
 
     function positionHotspotsOnModel() {
@@ -678,8 +656,7 @@
       document.getElementById('eraTitle').textContent = info.title;
       document.getElementById('eraDesc').textContent = info.desc;
 
-      // Zoom right into the selected section's interior room
-      zoomInsideSection(info.targetOffset, info.zoomRadiusFactor, info.orbitAngles);
+      activateInteriorCutaway();
     }
 
     function stepHotspot(delta) {
@@ -698,7 +675,7 @@
     }
 
     function syncModelViewerFraming() {
-      if (!mv || isInsideBuilding) return;
+      if (!mv) return;
       const isPortrait = window.innerHeight > window.innerWidth;
       if (isPortrait) {
         mv.setAttribute('field-of-view', '42deg');
@@ -727,7 +704,6 @@
       setTimeout(positionHotspotsOnModel, 150);
       updateModelMaterials();
 
-      // Apply pending deep-link pin if opened via ?pin=0..3
       const params = new URLSearchParams(window.location.search);
       const pinParam = params.get('pin');
       if (pinParam !== null && !isNaN(parseInt(pinParam, 10))) {
@@ -838,7 +814,7 @@
           document.querySelectorAll('.angle-target').forEach(el => {
             el.addEventListener('targetFound', () => {
               if (!isLockedOn) {
-                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) to Enter Inside');
+                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) for Inside View');
               }
             });
           });
@@ -879,7 +855,7 @@
         redFrames++;
         document.getElementById('scanHint').textContent = `Analyzing architectural target... ${Math.min(100, redFrames * 25)}%`;
         if (redFrames >= 4) {
-          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) to Enter Inside');
+          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) for Inside View');
         }
       } else {
         redFrames = Math.max(0, redFrames - 1);
@@ -960,7 +936,6 @@
       exitInteriorView();
     }
 
-    // Handle deep-link query parameters from index.html (?mode=scan, ?mode=inside, ?era=1650, ?pin=0)
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const mode = params.get('mode');
