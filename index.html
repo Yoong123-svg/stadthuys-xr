@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Stadthuys XR — Melaka UNESCO Heritage Exhibition</title>
+  <title>The Stadthuys XR — 3D Exterior & Interior Explorer</title>
 
   <!-- Editorial Heritage Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- QR Code Generator Library -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- WebXR & Computer Vision Engines -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
   <style>
     :root {
-      --bg-obsidian: #060911;
-      --glass-panel: rgba(12, 17, 29, 0.84);
-      --glass-card: rgba(17, 24, 41, 0.78);
-      --glass-border: rgba(212, 175, 55, 0.28);
+      --bg-obsidian: #070a11;
+      --glass-panel: rgba(11, 15, 25, 0.88);
+      --glass-border: rgba(212, 175, 55, 0.32);
       --gold-primary: #d4af37;
       --gold-light: #f3e5ab;
       --crimson-accent: #9e2a2b;
@@ -30,588 +31,945 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      min-height: 100%; width: 100%;
-      background:
-        radial-gradient(circle at 50% 10%, rgba(158, 42, 43, 0.32) 0%, transparent 52%),
-        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.14) 0%, transparent 48%),
-        linear-gradient(180deg, #0b101d 0%, #05070e 100%);
-      color: var(--text-main);
-      font-family: var(--font-sans);
+    body, html {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-obsidian); color: var(--text-main);
+      font-family: var(--font-sans); touch-action: none;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
-    /* Top Navigation Bar */
-    .navbar {
-      position: sticky; top: 0; z-index: 100;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 20px;
-      background: rgba(7, 10, 18, 0.82); backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    .mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility {
+      display: none !important; visibility: hidden !important;
+      opacity: 0 !important; pointer-events: none !important;
     }
-    .nav-brand {
-      display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;
+
+    #cameraFeed {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      object-fit: cover; z-index: 1; display: none; pointer-events: none;
     }
-    .nav-crest {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(145deg, var(--crimson-bright), #4a0c0e);
-      border: 1.5px solid var(--gold-primary);
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-display); font-weight: 800; font-size: 16px;
-      color: var(--gold-light);
-      box-shadow: 0 6px 16px rgba(193, 18, 31, 0.35);
+
+    /* Top-Left Menu Return Link */
+    .brand-header {
+      position: fixed; top: 14px; left: 16px; z-index: 999;
+      display: flex; align-items: center; gap: 8px;
     }
-    .nav-title {
-      font-family: var(--font-display); font-size: 14px; font-weight: 700;
-      letter-spacing: 0.08em; color: var(--gold-light);
-    }
-    .nav-cta {
+    .menu-return-btn {
+      height: 36px; padding: 0 13px; border-radius: 10px;
       text-decoration: none;
-      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
-      color: #fff; font-size: 12px; font-weight: 700;
-      padding: 8px 15px; border-radius: 999px;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      box-shadow: 0 4px 14px rgba(193, 18, 31, 0.4);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .nav-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
-    }
-
-    /* Main Layout Wrapper */
-    .page-wrapper {
-      width: 100%; max-width: 960px; margin: 0 auto;
-      padding: 28px 18px 48px;
-      display: flex; flex-direction: column; gap: 28px;
-    }
-
-    /* Hero Section */
-    .hero {
-      text-align: center; padding: 12px 8px 4px;
-    }
-    .unesco-badge {
+      background: var(--glass-panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); color: var(--gold-light);
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      color: var(--gold-light); font-size: 11px; font-weight: 700;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      margin-bottom: 16px;
-    }
-    .hero-title {
-      font-family: var(--font-display);
-      font-size: clamp(28px, 6.5vw, 46px);
-      font-weight: 800; letter-spacing: 0.06em; line-height: 1.15;
-      background: linear-gradient(180deg, #ffffff 0%, var(--gold-light) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
-    }
-    .hero-desc {
-      font-size: 14.5px; line-height: 1.6; color: var(--text-muted);
-      max-width: 600px; margin: 0 auto 22px;
-    }
-    .hero-buttons {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
-    }
-    .btn-primary {
-      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
-      color: #080b12; font-weight: 700; font-size: 13.5px;
-      padding: 13px 22px; border-radius: 14px;
-      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.32);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(212, 175, 55, 0.45);
-    }
-    .btn-secondary {
-      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
-      background: var(--glass-card); backdrop-filter: blur(12px);
-      color: var(--gold-light); font-weight: 600; font-size: 13.5px;
-      padding: 13px 22px; border-radius: 14px;
-      border: 1px solid var(--glass-border);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
       transition: all 0.2s ease;
     }
-    .btn-secondary:hover {
-      border-color: var(--gold-primary);
-      background: rgba(212, 175, 55, 0.14);
-      transform: translateY(-2px);
+    .menu-return-btn:hover {
+      border-color: var(--gold-primary); background: rgba(212, 175, 55, 0.16);
     }
 
-    /* Key Exhibition Metrics Strip */
-    .metrics-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-      background: var(--glass-panel); backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border); border-radius: 18px;
-      padding: 16px 12px; text-align: center;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    /* Top-Right Utility Controls */
+    .hud-utility {
+      position: fixed; top: 14px; right: 16px; z-index: 999;
+      display: flex; gap: 6px;
     }
-    .metric-val {
-      font-family: var(--font-display); font-size: 18px; font-weight: 700;
-      color: var(--gold-light);
-    }
-    .metric-lbl {
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.6); margin-top: 3px;
-    }
-
-    /* Section Headings */
-    .section-header {
-      display: flex; justify-content: space-between; align-items: flex-end;
-      margin-bottom: 12px; padding: 0 2px;
-    }
-    .section-tag {
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.12em; color: var(--gold-primary); margin-bottom: 3px;
-    }
-    .section-title {
-      font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #fff;
-    }
-
-    /* Primary Launch Cards Grid */
-    .launch-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px;
-    }
-    .launch-card {
-      text-decoration: none; color: inherit;
-      background: var(--glass-card); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px; padding: 18px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
-      cursor: pointer; text-align: left;
-    }
-    .launch-card:hover {
-      border-color: var(--gold-primary);
-      transform: translateY(-3px);
-      box-shadow: 0 16px 36px rgba(212, 175, 55, 0.18);
-    }
-    .launch-card.featured {
-      border-color: rgba(212, 175, 55, 0.45);
-      background: linear-gradient(145deg, rgba(158, 42, 43, 0.26), rgba(17, 24, 41, 0.9));
-    }
-    .card-top {
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .card-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.32);
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--glass-panel); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14); color: var(--text-main);
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px;
+      cursor: pointer; font-size: 14px; transition: all 0.2s ease;
     }
-    .featured .card-icon {
-      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
-      border-color: var(--gold-primary);
-    }
-    .card-pill {
-      font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; padding: 4px 9px; border-radius: 999px;
-      background: rgba(212, 175, 55, 0.14); color: var(--gold-light);
-    }
-    .card-title {
-      font-family: var(--font-display); font-size: 16px; font-weight: 700;
-      color: #fff; margin-bottom: 5px;
-    }
-    .card-desc {
-      font-size: 12.5px; line-height: 1.5; color: var(--text-muted);
-    }
-    .card-link-row {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; font-weight: 700; color: var(--gold-primary);
-      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+    .icon-btn:hover, .icon-btn.active {
+      border-color: var(--gold-primary); color: var(--gold-primary);
     }
 
-    /* Interactive 3-Era Preview Panel */
-    .era-panel {
-      background: var(--glass-panel); backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border); border-radius: 20px;
-      padding: 20px; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+    /* Center Mode Switcher */
+    .hud-top {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      z-index: 999; display: flex; gap: 4px; align-items: center;
+      background: var(--glass-panel); backdrop-filter: blur(16px);
+      padding: 4px; border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
-    .era-tabs {
-      display: flex; gap: 8px; margin-bottom: 16px;
-      background: rgba(255, 255, 255, 0.04); padding: 5px; border-radius: 12px;
+    .mode-btn {
+      border: none; padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.02em; cursor: pointer;
+      background: transparent; color: var(--text-muted); transition: all 0.25s ease;
     }
-    .era-tab {
-      flex: 1; border: none; background: transparent;
-      color: var(--text-muted); font-family: var(--font-sans);
-      font-size: 12px; font-weight: 600; padding: 9px 8px;
-      border-radius: 9px; cursor: pointer; transition: all 0.2s ease;
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
+      color: #fff; box-shadow: 0 4px 14px rgba(193, 18, 31, 0.45);
     }
-    .era-tab.active {
+    .mode-btn.interior-active {
       background: linear-gradient(135deg, var(--gold-primary), #b68d21);
       color: #080b12; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
     }
-    .era-content {
-      display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center;
-    }
-    .era-swatch-box {
-      height: 96px; border-radius: 14px;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 8px;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
-      transition: background 0.35s ease, color 0.35s ease;
-    }
-    .swatch-year {
-      font-family: var(--font-display); font-size: 16px; font-weight: 800;
-    }
-    .swatch-label {
-      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; margin-top: 2px;
-    }
-    .era-info-title {
-      font-family: var(--font-display); font-size: 15.5px; font-weight: 700;
-      color: #fff; margin-bottom: 5px;
-    }
-    .era-info-desc {
-      font-size: 12.5px; line-height: 1.5; color: var(--text-muted); margin-bottom: 10px;
-    }
-    .era-launch-link {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 700; color: var(--gold-primary);
-      text-decoration: none;
-    }
-    .era-launch-link:hover { text-decoration: underline; }
 
-    /* 4 Architectural Hotspots Grid */
-    .hotspot-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    /* Interior Status Banner */
+    .interior-banner {
+      position: fixed; top: 102px; left: 50%; transform: translateX(-50%);
+      z-index: 998; display: none; align-items: center; gap: 8px;
+      background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-primary); border-radius: 999px;
+      padding: 5px 12px; font-size: 11px; font-weight: 600; color: var(--gold-light);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.55); white-space: nowrap;
     }
-    .hotspot-card {
-      text-decoration: none; color: inherit;
-      background: var(--glass-card); border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 15px; padding: 14px;
+    .interior-banner.visible { display: flex; }
+    .banner-pill-btn {
+      background: rgba(212, 175, 55, 0.2); border: 1px solid var(--gold-primary);
+      color: #fff; font-size: 10.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .banner-pill-btn:hover { background: var(--gold-primary); color: #080b12; }
+
+    /* Interactive 3D Viewport */
+    .view-panel { width: 100vw; height: 100vh; position: relative; z-index: 10; transition: opacity 0.3s ease; }
+    .hidden { display: none !important; }
+    model-viewer {
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 42%, #1b2436 0%, #0b0f19 58%, #05070c 100%);
+      --poster-color: transparent;
+      touch-action: none;
+    }
+    model-viewer.ar-camera-active { background: transparent !important; }
+
+    /* High-Contrast Architectural Hotspot Pins */
+    .hotspot-pin {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(8, 11, 18, 0.95); backdrop-filter: blur(8px);
+      color: #fff; border: 1.5px solid var(--gold-primary); border-radius: 999px;
+      padding: 3px 10px 3px 3px; font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.02em; cursor: pointer; z-index: 30;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.75), 0 0 0 2px rgba(212, 175, 55, 0.18);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+    .hotspot-pin:hover, .hotspot-pin.selected {
+      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
+      color: #090d16; transform: scale(1.12); z-index: 50;
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.45);
+    }
+    .hotspot-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--crimson-bright); color: #fff; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700;
+    }
+    .hotspot-pin.selected .hotspot-num {
+      background: #090d16; color: var(--gold-light);
+    }
+
+    /* MindAR Background Scanner */
+    #mindarContainer {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2;
+    }
+
+    /* Precision Scanner Overlay */
+    #scanOverlay {
+      position: fixed; inset: 0; z-index: 20; pointer-events: none;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+    }
+    #scanOverlay.locked-top {
+      justify-content: flex-start; padding-top: 102px;
+    }
+    .reticle-frame {
+      position: relative; width: min(64vw, 250px); height: min(64vw, 250px);
+      border-radius: 20px; box-shadow: 0 0 0 9999px rgba(5, 7, 12, 0.52);
+      transition: all 0.3s ease;
+    }
+    .reticle-frame::before, .reticle-frame::after {
+      content: ''; position: absolute; inset: -2px; border-radius: 20px;
+      border: 2px solid rgba(212, 175, 55, 0.75);
+    }
+    .scan-laser {
+      position: absolute; left: 8%; right: 8%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+      box-shadow: 0 0 12px var(--gold-primary);
+      animation: scanSweep 2.4s ease-in-out infinite;
+    }
+    @keyframes scanSweep {
+      0%, 100% { top: 12%; opacity: 0.3; }
+      50% { top: 88%; opacity: 1; }
+    }
+    .reticle-frame.detected::before, .reticle-frame.detected::after {
+      border-color: #22c55e; box-shadow: 0 0 28px rgba(34, 197, 94, 0.65);
+    }
+    .scan-hint {
+      margin-top: 14px; background: var(--glass-panel); backdrop-filter: blur(12px);
+      padding: 7px 16px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+      letter-spacing: 0.02em; color: var(--gold-light);
+      border: 1px solid var(--glass-border); text-align: center; max-width: 90vw;
+    }
+    .scan-actions {
+      pointer-events: auto; margin-top: 8px; display: none; gap: 8px;
+    }
+    .action-pill {
+      background: var(--glass-panel); backdrop-filter: blur(12px);
+      color: var(--gold-light); border: 1px solid var(--glass-border);
+      padding: 6px 13px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
       transition: all 0.2s ease;
     }
-    .hotspot-card:hover {
-      border-color: var(--gold-primary);
-      transform: translateY(-2px);
-    }
-    .hs-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 50%;
-      background: var(--crimson-bright); color: #fff;
-      font-size: 11px; font-weight: 800; margin-bottom: 8px;
-      border: 1px solid var(--gold-primary);
-    }
-    .hs-title {
-      font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 4px;
-    }
-    .hs-desc {
-      font-size: 12px; line-height: 1.45; color: var(--text-muted);
-    }
+    .action-pill:hover { border-color: var(--gold-primary); color: #fff; }
 
-    /* Smartphone QR & Direct URL Share Card */
-    .qr-section {
+    /* Museum Curator Information Card */
+    .info-card {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      width: min(92vw, 460px); z-index: 998;
       background: var(--glass-panel); backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border); border-radius: 20px;
-      padding: 20px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 18px;
+      border: 1px solid var(--glass-border); border-radius: 18px;
+      padding: 14px 16px; box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
-    .qr-text { flex: 1; min-width: 230px; }
-    .url-box {
-      display: flex; align-items: center; gap: 8px; margin-top: 12px;
-      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 11px; padding: 8px 10px;
+    .info-card.locked-hidden, .ui-hidden {
+      opacity: 0 !important; pointer-events: none !important;
+      transform: translate(-50%, 16px) !important;
     }
-    .url-text {
-      font-size: 11.5px; color: var(--gold-light);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    .info-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; margin-bottom: 6px; flex-wrap: wrap;
     }
-    .copy-btn {
-      background: rgba(212, 175, 55, 0.18); border: 1px solid var(--gold-primary);
-      color: var(--gold-light); font-size: 11px; font-weight: 700;
-      padding: 5px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    .info-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 3px 9px; border-radius: 6px;
+      background: rgba(212, 175, 55, 0.14); color: var(--gold-primary);
+      border: 1px solid rgba(212, 175, 55, 0.25);
     }
-    .copy-btn:hover { background: var(--gold-primary); color: #080b12; }
-    .qr-box {
-      background: #ffffff; padding: 10px; border-radius: 14px;
-      border: 2px solid var(--gold-primary);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    .card-controls {
+      display: flex; align-items: center; gap: 5px;
+    }
+    .mini-ctrl-btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text-main); border-radius: 7px; padding: 3px 8px;
+      font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .mini-ctrl-btn:hover { border-color: var(--gold-primary); color: var(--gold-primary); }
+    .mini-ctrl-btn.speaking {
+      background: rgba(212, 175, 55, 0.22); border-color: var(--gold-primary); color: var(--gold-light);
+    }
+    .mini-ctrl-btn.exit-interior {
+      background: rgba(193, 18, 31, 0.28); border-color: #f87171; color: #fecaca;
+    }
+    .info-title {
+      font-family: var(--font-display); font-size: 15.5px; font-weight: 700;
+      color: #fff; margin-bottom: 4px; letter-spacing: 0.02em;
+    }
+    .info-desc {
+      font-size: 12.5px; line-height: 1.48; color: var(--text-muted);
     }
 
-    /* Footer */
-    .footer {
-      text-align: center; padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 11.5px; color: rgba(255, 255, 255, 0.5);
-      line-height: 1.6;
+    /* Bottom Historical Timeline Bar */
+    .hud-bottom {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 999; display: flex; gap: 6px; width: min(92vw, 460px);
+      background: var(--glass-panel); backdrop-filter: blur(18px);
+      padding: 6px; border-radius: 14px; border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
-
-    @media (max-width: 560px) {
-      .metrics-bar { grid-template-columns: repeat(2, 1fr); }
-      .era-content { grid-template-columns: 1fr; }
-      .era-swatch-box { height: 64px; flex-direction: row; gap: 10px; }
-      .qr-section { justify-content: center; text-align: center; }
+    .era-btn {
+      flex: 1; border: 1px solid transparent; background: rgba(255,255,255,0.04);
+      color: var(--text-muted); padding: 8px 6px; border-radius: 10px;
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.22s ease;
+    }
+    .era-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .era-btn.active {
+      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
+      color: #080b12; font-weight: 700;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
-  <header class="navbar">
-    <a href="./index.html" class="nav-brand">
-      <div class="nav-crest">S</div>
-      <span class="nav-title">THE STADTHUYS XR</span>
-    </a>
-    <a href="./ar.html" class="nav-cta">Launch XR App ›</a>
+  <video id="cameraFeed" autoplay playsinline muted></video>
+  <canvas id="colorCanvas" width="64" height="64" style="display:none;"></canvas>
+
+  <!-- Return to Main Menu Homepage (index.html) -->
+  <header class="brand-header">
+    <a href="./index.html" class="menu-return-btn" onclick="stopSpeech()">⌂ Menu</a>
   </header>
 
-  <main class="page-wrapper">
+  <!-- Top-Right Utility Controls -->
+  <div class="hud-utility">
+    <button class="icon-btn" title="Exit Interior / Reset Camera" onclick="exitInteriorView()">⟲</button>
+    <button class="icon-btn" id="toggleHudBtn" title="Hide/Show Info Panels" onclick="toggleCleanUI()">👁</button>
+  </div>
 
-    <!-- 1. Hero Exhibition Banner -->
-    <section class="hero">
-      <div class="unesco-badge">✦ Melaka UNESCO World Heritage Site • Est. 1650</div>
-      <h1 class="hero-title">THE STADTHUYS XR</h1>
-      <p class="hero-desc">
-        An interactive WebXR digital heritage exhibition reconstructing Southeast Asia’s oldest surviving Dutch colonial landmark across three historical eras.
-      </p>
-      <div class="hero-buttons">
-        <a href="./ar.html?mode=3d" class="btn-primary">🏛️ Open 3D Architectural Explorer</a>
-        <a href="./ar.html?mode=scan" class="btn-secondary">📷 Scan Building (WebAR)</a>
+  <!-- Mode Switcher (Includes Direct Interior Walkthrough Button) -->
+  <nav class="hud-top">
+    <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Exterior</button>
+    <button id="btnInterior" class="mode-btn" onclick="enterInteriorHall()">2. Inside View</button>
+    <button id="btnScan" class="mode-btn" onclick="switchMode('scan')">3. Scan AR</button>
+  </nav>
+
+  <!-- Active Interior Cutaway Control Pill -->
+  <div class="interior-banner" id="interiorBanner">
+    <span>🏛️ Inside Building View</span>
+    <button class="banner-pill-btn" id="cutawayToggleBtn" onclick="toggleWallCutaway()">Walls: Cutaway ON</button>
+    <button class="banner-pill-btn" onclick="exitInteriorView()">↩ Outside</button>
+  </div>
+
+  <!-- Precision Scanner Overlay -->
+  <div id="scanOverlay">
+    <div class="reticle-frame" id="reticleBox">
+      <div class="scan-laser" id="scanLaser"></div>
+    </div>
+    <div class="scan-hint" id="scanHint">Align The Stadthuys within the frame...</div>
+    <div class="scan-actions" id="scanActions">
+      <button class="action-pill" id="bgToggleBtn" onclick="toggleCameraBackdrop()">🎥 Camera BG: ON</button>
+      <button class="action-pill" onclick="resetScanner()">↻ Scan Again</button>
+    </div>
+  </div>
+
+  <!-- Studio-Lit Interactive 3D Model Viewer (Tuned Exposure for Balanced Dark Tones) -->
+  <div class="view-panel" id="viewerPanel">
+    <model-viewer
+      id="stadthuysMV"
+      src="./stadthuys.glb"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-scale="auto"
+      bounds="tight"
+      camera-controls
+      touch-action="none"
+      auto-rotate
+      auto-rotate-delay="1800"
+      rotation-per-second="12deg"
+      interpolation-decay="95"
+      min-camera-orbit="auto auto 0.05m"
+      min-field-of-view="12deg"
+      environment-image="neutral"
+      shadow-intensity="1.25"
+      shadow-softness="0.85"
+      exposure="0.85"
+      camera-orbit="0deg 75deg auto"
+      alt="3D Architectural Reconstruction of The Stadthuys Melaka">
+
+      <!-- Pin 1: Left Wing -> Zooms Inside Dutch Governor's Council Chamber -->
+      <button class="hotspot-pin" id="hs-facade" slot="hotspot-facade"
+        data-position="-4m 2m 2m" data-normal="0m 0m 1m"
+        onclick="selectHotspot(0)">
+        <span class="hotspot-num">1</span> Left Wing
+      </button>
+
+      <!-- Pin 2: Center Entrance -> Zooms Inside Grand Staircase Foyer -->
+      <button class="hotspot-pin" id="hs-staircase" slot="hotspot-staircase"
+        data-position="0m 0.5m 2.5m" data-normal="0m 0m 1m"
+        onclick="selectHotspot(1)">
+        <span class="hotspot-num">2</span> Entrance Hall
+      </button>
+
+      <!-- Pin 3: Right Wing -> Zooms Inside Ethnography Gallery -->
+      <button class="hotspot-pin" id="hs-windows" slot="hotspot-windows"
+        data-position="4m 2.5m 2m" data-normal="0m 0m 1m"
+        onclick="selectHotspot(2)">
+        <span class="hotspot-num">3</span> East Gallery
+      </button>
+
+      <!-- Pin 4: Upper Level -> Zooms Inside Timber Truss Attic -->
+      <button class="hotspot-pin" id="hs-roof" slot="hotspot-roof"
+        data-position="2m 5m 0m" data-normal="0m 1m 0m"
+        onclick="selectHotspot(3)">
+        <span class="hotspot-num">4</span> Upper Hall
+      </button>
+
+    </model-viewer>
+  </div>
+
+  <!-- Multi-Angle MindAR Background Scanner -->
+  <div id="mindarContainer" class="hidden"></div>
+
+  <!-- Museum Curator Information Card -->
+  <section class="info-card" id="infoCard">
+    <div class="info-header">
+      <div class="info-badge" id="eraBadge">Present Day • UNESCO Heritage</div>
+      <div class="card-controls">
+        <button class="mini-ctrl-btn" id="audioGuideBtn" onclick="toggleAudioGuide()">🔊 Audio</button>
+        <button class="mini-ctrl-btn" title="Previous Room" onclick="stepHotspot(-1)">‹</button>
+        <button class="mini-ctrl-btn" title="Next Room" onclick="stepHotspot(1)">›</button>
+        <button class="mini-ctrl-btn exit-interior" id="resetInfoBtn" style="display:none;" onclick="exitInteriorView()">↩ Exit Inside</button>
       </div>
-    </section>
+    </div>
+    <h2 class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</h2>
+    <p class="info-desc" id="eraDesc">
+      Tap any section pin (1–4) or "2. Inside View" to zoom directly inside the building and inspect its interior rooms and colonial structure.
+    </p>
+  </section>
 
-    <!-- 2. Exhibition Highlights Strip -->
-    <section class="metrics-bar">
-      <div>
-        <div class="metric-val">1650</div>
-        <div class="metric-lbl">Dutch Built</div>
-      </div>
-      <div>
-        <div class="metric-val">3 Eras</div>
-        <div class="metric-lbl">Facade Materials</div>
-      </div>
-      <div>
-        <div class="metric-val">4 Pins</div>
-        <div class="metric-lbl">3D Hotspots</div>
-      </div>
-      <div>
-        <div class="metric-val">WebXR</div>
-        <div class="metric-lbl">No App Required</div>
-      </div>
-    </section>
-
-    <!-- 3. Exhibition Modes -->
-    <section>
-      <div class="section-header">
-        <div>
-          <div class="section-tag">Interactive Modules</div>
-          <h2 class="section-title">Select Experience Mode</h2>
-        </div>
-      </div>
-
-      <div class="launch-grid">
-        <a href="./ar.html?mode=3d" class="launch-card featured">
-          <div>
-            <div class="card-top" style="margin-bottom:12px;">
-              <div class="card-icon">🏛️</div>
-              <span class="card-pill">Studio Mode</span>
-            </div>
-            <h3 class="card-title">1. 3D Architectural Explorer</h3>
-            <p class="card-desc">
-              Rotate 360°, pinch-to-zoom, inspect 4 architectural pins on the building, switch historical eras, and listen to the curator audio guide.
-            </p>
-          </div>
-          <div class="card-link-row">
-            <span>Enter 3D Studio</span>
-            <span>›</span>
-          </div>
-        </a>
-
-        <a href="./ar.html?mode=scan" class="launch-card">
-          <div>
-            <div class="card-top" style="margin-bottom:12px;">
-              <div class="card-icon">📷</div>
-              <span class="card-pill">Live Camera AR</span>
-            </div>
-            <h3 class="card-title">2. Multi-Angle Building Scanner</h3>
-            <p class="card-desc">
-              Point your smartphone or laptop webcam at The Stadthuys (or reference photos) from any angle to unlock and pin the 3D model onto your display.
-            </p>
-          </div>
-          <div class="card-link-row">
-            <span>Start Camera Scanner</span>
-            <span>›</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <!-- 4. Historical Facade Evolution Preview -->
-    <section class="era-panel">
-      <div class="section-header">
-        <div>
-          <div class="section-tag">Chronological Archive</div>
-          <h2 class="section-title">3-Era Facade Evolution</h2>
-        </div>
-      </div>
-
-      <div class="era-tabs">
-        <button class="era-tab" onclick="previewEra('1650', this)">1650 Dutch</button>
-        <button class="era-tab" onclick="previewEra('1820', this)">1820 British</button>
-        <button class="era-tab active" onclick="previewEra('present', this)">Present Red</button>
-      </div>
-
-      <div class="era-content">
-        <div class="era-swatch-box" id="eraSwatch" style="background: linear-gradient(145deg, #c1121f, #780000); color: #fff;">
-          <div class="swatch-year" id="swatchYear">2026</div>
-          <div class="swatch-label" id="swatchLabel">Crimson Red</div>
-        </div>
-        <div>
-          <h3 class="era-info-title" id="eraPreviewTitle">Iconic Crimson-Red UNESCO Heritage Landmark</h3>
-          <p class="era-info-desc" id="eraPreviewDesc">
-            Preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.
-          </p>
-          <a href="./ar.html?era=present" id="eraDeepLink" class="era-launch-link">
-            Inspect Present Red in 3D Viewer ›
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 4 Architectural Hotspots Overview -->
-    <section>
-      <div class="section-header">
-        <div>
-          <div class="section-tag">Annotated Reconstruction</div>
-          <h2 class="section-title">Architectural Hotspot Guide</h2>
-        </div>
-      </div>
-
-      <div class="hotspot-grid">
-        <a href="./ar.html?pin=0" class="hotspot-card">
-          <div class="hs-badge">1</div>
-          <h3 class="hs-title">Main Dutch Facade</h3>
-          <p class="hs-desc">Thick imported Dutch brick and laterite masonry coated in traditional lime plaster.</p>
-        </a>
-
-        <a href="./ar.html?pin=1" class="hotspot-card">
-          <div class="hs-badge">2</div>
-          <h3 class="hs-title">Grand Twin Staircase</h3>
-          <p class="hs-desc">Symmetrical double staircase leading to the Governor’s ceremonial balcony.</p>
-        </a>
-
-        <a href="./ar.html?pin=2" class="hotspot-card">
-          <div class="hs-badge">3</div>
-          <h3 class="hs-title">Louvered Teak Shutters</h3>
-          <p class="hs-desc">Hardwood louvered windows engineered for tropical cross-ventilation.</p>
-        </a>
-
-        <a href="./ar.html?pin=3" class="hotspot-card">
-          <div class="hs-badge">4</div>
-          <h3 class="hs-title">Terracotta Clay Roof</h3>
-          <p class="hs-desc">Steep pitched clay-tiled roof structure built to shed monsoon rainfall.</p>
-        </a>
-      </div>
-    </section>
-
-    <!-- 6. Mobile QR Code & Direct Exhibition Link -->
-    <section class="qr-section">
-      <div class="qr-text">
-        <div class="section-tag">Instant Mobile Access</div>
-        <h2 class="section-title" style="margin-bottom:6px;">Scan to Launch on Smartphone</h2>
-        <p class="card-desc">
-          Scan this QR code with your phone camera to open the WebAR application directly in Chrome or Safari—no app installation needed.
-        </p>
-        <div class="url-box">
-          <span class="url-text" id="liveUrlText">https://yoong123-svg.github.io/stadthuys-xr/ar.html</span>
-          <button class="copy-btn" id="copyUrlBtn" onclick="copyExhibitionUrl()">Copy Link</button>
-        </div>
-      </div>
-      <div class="qr-box" id="qrcodeContainer" title="Scan to open The Stadthuys XR"></div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <strong>The Stadthuys XR — Digital Heritage Exhibition</strong><br>
-      BITM3113 Interactive Media Project Management • Universiti Teknikal Malaysia Melaka (UTeM)
-    </footer>
-
-  </main>
+  <!-- Bottom Historical Timeline Bar -->
+  <footer class="hud-bottom" id="eraBar">
+    <button class="era-btn" onclick="setEra('1650', this)">1650 Dutch</button>
+    <button class="era-btn" onclick="setEra('1820', this)">1820 British</button>
+    <button class="era-btn active" onclick="setEra('present', this)">Present Red</button>
+  </footer>
 
   <script>
-    const AR_APP_URL = 'https://yoong123-svg.github.io/stadthuys-xr/ar.html';
+    let activeStream = null;
+    let scanInterval = null;
+    let isLockedOn = false;
+    let redFrames = 0;
+    let currentEra = 'present';
+    let currentHotspotIndex = -1;
+    let usingMindAR = false;
+    let showLiveCamBG = true;
+    let isUIHidden = false;
+    let isInsideBuilding = false;
+    let isWallCutaway = true;
 
-    // Generate crisp QR Code linking directly to the live WebAR app
-    window.addEventListener('DOMContentLoaded', () => {
-      const qrEl = document.getElementById('qrcodeContainer');
-      if (qrEl && typeof QRCode !== 'undefined') {
-        new QRCode(qrEl, {
-          text: AR_APP_URL,
-          width: 124,
-          height: 124,
-          colorDark: '#080b12',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
+    const mv = document.getElementById('stadthuysMV');
+    const video = document.getElementById('cameraFeed');
+    const canvas = document.getElementById('colorCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const originalMaterials = new Map();
+
+    // Each section pin zooms the camera inside that specific wing/room of the building
+    const HOTSPOTS = [
+      {
+        key: 'facade',
+        targetOffset: [-0.30, 0.02, 0.02],
+        zoomRadiusFactor: 0.24,
+        orbitAngles: '-28deg 82deg',
+        badge: 'Room 01 / 04 • Inside Left Wing',
+        title: 'Dutch Governor’s Council Chamber',
+        desc: 'Zoomed inside the West Wing: thick lime-plastered brick walls insulate the interior council hall, where Dutch VOC officials held administrative assemblies in the 17th century.'
+      },
+      {
+        key: 'staircase',
+        targetOffset: [0.0, -0.05, 0.08],
+        zoomRadiusFactor: 0.22,
+        orbitAngles: '8deg 84deg',
+        badge: 'Room 02 / 04 • Inside Central Foyer',
+        title: 'Grand Ceremonial Staircase & Reception Hall',
+        desc: 'Zoomed inside the main entrance: heavy timber beams and wide hardwood floorboards connect the twin exterior staircase to the central reception gallery.'
+      },
+      {
+        key: 'windows',
+        targetOffset: [0.30, 0.04, 0.02],
+        zoomRadiusFactor: 0.24,
+        orbitAngles: '34deg 80deg',
+        badge: 'Room 03 / 04 • Inside East Wing',
+        title: 'Louvered Gallery & Ethnography Rooms',
+        desc: 'Zoomed inside the East Wing: tall teakwood louvered shutters filter tropical daylight across the inner corridors while drawing cool sea breezes through the rooms.'
+      },
+      {
+        key: 'roof',
+        targetOffset: [0.05, 0.26, 0.0],
+        zoomRadiusFactor: 0.26,
+        orbitAngles: '0deg 74deg',
+        badge: 'Room 04 / 04 • Inside Upper Level',
+        title: 'Upper Timber Hall & Clay-Tile Roof Structure',
+        desc: 'Zoomed into the upper level: supported by massive tropical hardwood joists and steep pitched rafters built to withstand Malacca’s monsoon storms.'
       }
-    });
+    ];
 
-    const ERA_PREVIEWS = {
+    const ERA_DATA = {
       '1650': {
-        year: '1650',
-        label: 'Lime White',
-        bg: 'linear-gradient(145deg, #f5f2e8, #dcd6c4)',
-        textColor: '#1e293b',
-        title: '1650 Dutch VOC Governor’s Residence',
-        desc: 'Originally built in 1650 as the official residence of the Dutch Governor of Malacca, featuring a bright white lime-plaster facade and heavy teak shutters.',
-        linkText: 'Inspect 1650 White Era in 3D Viewer ›',
-        href: './ar.html?era=1650'
+        badge: '1650 • Dutch Colonial Era',
+        title: 'Weathered Lime-Plaster & Stone Residence',
+        desc: 'Built in 1650 as the Dutch Governor’s residence. Tap pins 1–4 on any section to zoom inside the rooms and inspect the interior structure.',
+        tint: [0.52, 0.50, 0.47, 1.0]
       },
       '1820': {
-        year: '1820s',
-        label: 'Ochre Red',
-        bg: 'linear-gradient(145deg, #d18557, #9c5630)',
-        textColor: '#ffffff',
-        title: '1820s British Colonial Administration',
-        desc: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School in warm ochre tones.',
-        linkText: 'Inspect 1820 Ochre Era in 3D Viewer ›',
-        href: './ar.html?era=1820'
+        badge: '1820s • British Colonial Transition',
+        title: 'Ochre & Red Laterite Repainting',
+        desc: 'Converted into British administrative offices and the Malacca Free School after 1824. Tap pins 1–4 on any section to zoom inside the building.',
+        tint: [0.76, 0.46, 0.30, 1.0]
       },
       'present': {
-        year: 'Present',
-        label: 'Crimson Red',
-        bg: 'linear-gradient(145deg, #c1121f, #780000)',
-        textColor: '#ffffff',
-        title: 'Iconic Crimson-Red UNESCO Heritage Landmark',
-        desc: 'Preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.',
-        linkText: 'Inspect Present Red in 3D Viewer ›',
-        href: './ar.html?era=present'
+        badge: 'Present Day • UNESCO Heritage',
+        title: 'The Stadthuys (Melaka Heritage Museum)',
+        desc: 'Tap any section pin (1–4) or "2. Inside View" to zoom directly inside the building and inspect its interior rooms and colonial structure.',
+        tint: null
       }
     };
 
-    function previewEra(era, btn) {
-      document.querySelectorAll('.era-tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-
-      const data = ERA_PREVIEWS[era];
-      const swatch = document.getElementById('eraSwatch');
-      swatch.style.background = data.bg;
-      swatch.style.color = data.textColor;
-
-      document.getElementById('swatchYear').textContent = data.year;
-      document.getElementById('swatchLabel').textContent = data.label;
-      document.getElementById('eraPreviewTitle').textContent = data.title;
-      document.getElementById('eraPreviewDesc').textContent = data.desc;
-
-      const link = document.getElementById('eraDeepLink');
-      link.textContent = data.linkText;
-      link.href = data.href;
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const btn = document.getElementById('audioGuideBtn');
+      if (btn) {
+        btn.classList.remove('speaking');
+        btn.textContent = '🔊 Audio';
+      }
     }
 
-    function copyExhibitionUrl() {
-      const btn = document.getElementById('copyUrlBtn');
-      navigator.clipboard.writeText(AR_APP_URL).then(() => {
-        btn.textContent = '✓ Copied!';
-        setTimeout(() => { btn.textContent = 'Copy Link'; }, 2000);
+    function toggleAudioGuide() {
+      if (!('speechSynthesis' in window)) return;
+      const btn = document.getElementById('audioGuideBtn');
+
+      if (window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
+      }
+
+      const title = document.getElementById('eraTitle').textContent;
+      const desc = document.getElementById('eraDesc').textContent;
+      const utterance = new SpeechSynthesisUtterance(`${title}. ${desc}`);
+      utterance.rate = 0.96;
+      utterance.onend = () => stopSpeech();
+      utterance.onerror = () => stopSpeech();
+
+      btn.classList.add('speaking');
+      btn.textContent = '⏹ Stop';
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleCleanUI() {
+      isUIHidden = !isUIHidden;
+      document.getElementById('toggleHudBtn').classList.toggle('active', isUIHidden);
+      document.getElementById('infoCard').classList.toggle('ui-hidden', isUIHidden);
+      document.getElementById('eraBar').classList.toggle('ui-hidden', isUIHidden);
+    }
+
+    // Apply era tint and cutaway transparency
+    function updateModelMaterials() {
+      if (!mv || !mv.model || !mv.model.materials) return;
+      const eraTint = ERA_DATA[currentEra].tint;
+
+      mv.model.materials.forEach((mat, index) => {
+        const saved = originalMaterials.get(index);
+        if (!saved) return;
+
+        const name = (mat.name || '').toLowerCase();
+        const isInteriorPart = name.includes('floor') || name.includes('stair') || name.includes('wood') || name.includes('furniture') || name.includes('interior') || name.includes('beam');
+        const isOuterShell = !isInteriorPart;
+
+        let baseColor = eraTint && isOuterShell ? [...eraTint] : [...saved.color];
+
+        if (isInsideBuilding && isWallCutaway && isOuterShell) {
+          mat.setAlphaMode('BLEND');
+          baseColor[3] = 0.20;
+        } else {
+          mat.setAlphaMode(saved.alphaMode || 'OPAQUE');
+          baseColor[3] = saved.color[3];
+        }
+
+        mat.pbrMetallicRoughness.setBaseColorFactor(baseColor);
       });
     }
+
+    function toggleWallCutaway() {
+      isWallCutaway = !isWallCutaway;
+      const btn = document.getElementById('cutawayToggleBtn');
+      btn.textContent = isWallCutaway ? 'Walls: Cutaway ON' : 'Walls: Solid';
+      updateModelMaterials();
+    }
+
+    function zoomInsideSection(targetOffset, radiusFactor, orbitAngles) {
+      isInsideBuilding = true;
+      document.getElementById('btn3D').classList.remove('active');
+      document.getElementById('btnInterior').classList.add('interior-active');
+      document.getElementById('interiorBanner').classList.add('visible');
+      document.getElementById('resetInfoBtn').style.display = 'inline-block';
+
+      updateModelMaterials();
+
+      if (!mv || !mv.getBoundingBoxCenter || !mv.getDimensions) return;
+      const center = mv.getBoundingBoxCenter();
+      const dim = mv.getDimensions();
+      const maxDim = Math.max(dim.x, dim.y, dim.z) || 5;
+
+      const tx = center.x + dim.x * targetOffset[0];
+      const ty = center.y + dim.y * targetOffset[1];
+      const tz = center.z + dim.z * targetOffset[2];
+      const insideRadius = Math.max(0.25, maxDim * radiusFactor);
+
+      mv.removeAttribute('auto-rotate');
+      mv.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${tz.toFixed(3)}m`;
+      mv.cameraOrbit = `${orbitAngles} ${insideRadius.toFixed(3)}m`;
+      mv.fieldOfView = '52deg';
+    }
+
+    function enterInteriorHall() {
+      if (document.getElementById('btnScan').classList.contains('active')) {
+        switchMode('3d');
+      }
+      selectHotspot(1);
+    }
+
+    function exitInteriorView() {
+      stopSpeech();
+      isInsideBuilding = false;
+      currentHotspotIndex = -1;
+
+      document.querySelectorAll('.hotspot-pin').forEach(p => p.classList.remove('selected'));
+      document.getElementById('resetInfoBtn').style.display = 'none';
+      document.getElementById('interiorBanner').classList.remove('visible');
+      document.getElementById('btnInterior').classList.remove('interior-active');
+      if (!document.getElementById('btnScan').classList.contains('active')) {
+        document.getElementById('btn3D').classList.add('active');
+      }
+
+      updateModelMaterials();
+
+      if (mv) {
+        mv.cameraTarget = 'auto auto auto';
+        mv.cameraOrbit = '0deg 75deg auto';
+        syncModelViewerFraming();
+        mv.setAttribute('auto-rotate', '');
+      }
+
+      const data = ERA_DATA[currentEra];
+      document.getElementById('eraBadge').textContent = data.badge;
+      document.getElementById('eraTitle').textContent = data.title;
+      document.getElementById('eraDesc').textContent = data.desc;
+    }
+
+    function positionHotspotsOnModel() {
+      if (!mv || !mv.getBoundingBoxCenter || !mv.getDimensions) return;
+      const center = mv.getBoundingBoxCenter();
+      const dim = mv.getDimensions();
+
+      const spots = [
+        {
+          id: 'hs-facade',
+          name: 'hotspot-facade',
+          pos: `${(center.x - dim.x * 0.36).toFixed(3)}m ${(center.y + dim.y * 0.06).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        {
+          id: 'hs-staircase',
+          name: 'hotspot-staircase',
+          pos: `${(center.x + dim.x * 0.02).toFixed(3)}m ${(center.y - dim.y * 0.22).toFixed(3)}m ${(center.z + dim.z * 0.42).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        {
+          id: 'hs-windows',
+          name: 'hotspot-windows',
+          pos: `${(center.x + dim.x * 0.38).toFixed(3)}m ${(center.y + dim.y * 0.12).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        {
+          id: 'hs-roof',
+          name: 'hotspot-roof',
+          pos: `${(center.x + dim.x * 0.18).toFixed(3)}m ${(center.y + dim.y * 0.48).toFixed(3)}m ${center.z.toFixed(3)}m`,
+          normal: '0m 1m 0m'
+        }
+      ];
+
+      spots.forEach(s => {
+        const el = document.getElementById(s.id);
+        if (el) el.setAttribute('data-position', s.pos);
+        if (mv.updateHotspot) {
+          mv.updateHotspot({ name: s.name, position: s.pos, normal: s.normal });
+        }
+      });
+    }
+
+    function selectHotspot(index) {
+      const info = HOTSPOTS[index];
+      if (!info) return;
+      stopSpeech();
+      currentHotspotIndex = index;
+
+      document.querySelectorAll('.hotspot-pin').forEach(p => p.classList.remove('selected'));
+      const activePin = document.getElementById(`hs-${info.key}`);
+      if (activePin) activePin.classList.add('selected');
+
+      document.getElementById('eraBadge').textContent = info.badge;
+      document.getElementById('eraTitle').textContent = info.title;
+      document.getElementById('eraDesc').textContent = info.desc;
+
+      zoomInsideSection(info.targetOffset, info.zoomRadiusFactor, info.orbitAngles);
+    }
+
+    function stepHotspot(delta) {
+      if (currentHotspotIndex === -1) {
+        selectHotspot(delta > 0 ? 0 : HOTSPOTS.length - 1);
+      } else {
+        const next = (currentHotspotIndex + delta + HOTSPOTS.length) % HOTSPOTS.length;
+        selectHotspot(next);
+      }
+    }
+
+    function cleanMindAROverlays() {
+      document.querySelectorAll('.mindar-ui-overlay, .mindar-ui-loading, .mindar-ui-compatibility').forEach(el => {
+        el.remove();
+      });
+    }
+
+    function syncModelViewerFraming() {
+      if (!mv || isInsideBuilding) return;
+      const isPortrait = window.innerHeight > window.innerWidth;
+      if (isPortrait) {
+        mv.setAttribute('field-of-view', '42deg');
+        mv.style.height = '76vh';
+      } else {
+        mv.setAttribute('field-of-view', '28deg');
+        mv.style.height = '100vh';
+      }
+      mv.updateFraming && mv.updateFraming();
+    }
+
+    window.addEventListener('resize', syncModelViewerFraming);
+
+    mv.addEventListener('load', () => {
+      originalMaterials.clear();
+      if (mv.model && mv.model.materials) {
+        mv.model.materials.forEach((mat, index) => {
+          originalMaterials.set(index, {
+            color: [...mat.pbrMetallicRoughness.baseColorFactor],
+            alphaMode: mat.alphaMode || 'OPAQUE'
+          });
+        });
+      }
+      syncModelViewerFraming();
+      positionHotspotsOnModel();
+      setTimeout(positionHotspotsOnModel, 150);
+      updateModelMaterials();
+
+      const params = new URLSearchParams(window.location.search);
+      const pinParam = params.get('pin');
+      if (pinParam !== null && !isNaN(parseInt(pinParam, 10))) {
+        const pinIdx = Math.max(0, Math.min(3, parseInt(pinParam, 10)));
+        setTimeout(() => selectHotspot(pinIdx), 250);
+      }
+    });
+
+    async function startLiveWebcamBackdrop() {
+      if (activeStream) return;
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.srcObject = activeStream;
+        video.style.display = 'block';
+      } catch (err) {
+        console.warn('Webcam backdrop unavailable:', err);
+      }
+    }
+
+    async function switchMode(mode) {
+      stopSpeech();
+      const btn3D = document.getElementById('btn3D');
+      const btnScan = document.getElementById('btnScan');
+      const btnInterior = document.getElementById('btnInterior');
+      const infoCard = document.getElementById('infoCard');
+      const eraBar = document.getElementById('eraBar');
+
+      if (mode === 'scan') {
+        btnScan.classList.add('active');
+        btn3D.classList.remove('active');
+        btnInterior.classList.remove('interior-active');
+        document.getElementById('interiorBanner').classList.remove('visible');
+        await resetScanner();
+      } else {
+        stopAllScanners();
+        btn3D.classList.add('active');
+        btnScan.classList.remove('active');
+        mv.classList.remove('hidden');
+        mv.classList.remove('ar-camera-active');
+        exitInteriorView();
+        infoCard.classList.remove('locked-hidden');
+        eraBar.classList.remove('hidden');
+      }
+    }
+
+    async function resetScanner() {
+      stopSpeech();
+      isLockedOn = false;
+      redFrames = 0;
+      showLiveCamBG = true;
+      cleanMindAROverlays();
+
+      const scanOverlay = document.getElementById('scanOverlay');
+      const reticle = document.getElementById('reticleBox');
+      const scanLaser = document.getElementById('scanLaser');
+      const hint = document.getElementById('scanHint');
+      const scanActions = document.getElementById('scanActions');
+      const infoCard = document.getElementById('infoCard');
+      const eraBar = document.getElementById('eraBar');
+      const mindarDiv = document.getElementById('mindarContainer');
+
+      mv.classList.add('hidden');
+      infoCard.classList.add('locked-hidden');
+      eraBar.classList.add('hidden');
+
+      scanOverlay.style.display = 'flex';
+      scanOverlay.classList.remove('locked-top');
+      reticle.style.display = 'block';
+      reticle.classList.remove('detected');
+      scanLaser.style.display = 'block';
+      scanActions.style.display = 'none';
+
+      let hasMindTargets = false;
+      try {
+        const check = await fetch('./targets.mind', { method: 'HEAD' });
+        hasMindTargets = check.ok;
+      } catch (e) { hasMindTargets = false; }
+
+      if (hasMindTargets) {
+        usingMindAR = true;
+        if (activeStream) {
+          activeStream.getTracks().forEach(t => t.stop());
+          activeStream = null;
+          video.style.display = 'none';
+        }
+
+        hint.textContent = 'Align The Stadthuys (any angle) inside the frame...';
+        mindarDiv.classList.remove('hidden');
+        mindarDiv.innerHTML = `
+          <a-scene
+            mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: no; uiLoading: no;"
+            color-space="sRGB"
+            renderer="colorManagement: true"
+            vr-mode-ui="enabled: false"
+            device-orientation-permission-ui="enabled: false">
+            <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+            <a-entity class="angle-target" mindar-image-target="targetIndex: 0"></a-entity>
+            <a-entity class="angle-target" mindar-image-target="targetIndex: 1"></a-entity>
+            <a-entity class="angle-target" mindar-image-target="targetIndex: 2"></a-entity>
+          </a-scene>
+        `;
+
+        setTimeout(() => {
+          cleanMindAROverlays();
+          document.querySelectorAll('.angle-target').forEach(el => {
+            el.addEventListener('targetFound', () => {
+              if (!isLockedOn) {
+                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) to Enter Inside');
+              }
+            });
+          });
+        }, 400);
+
+      } else {
+        usingMindAR = false;
+        hint.textContent = 'Align The Stadthuys within the frame...';
+        await startLiveWebcamBackdrop();
+        clearInterval(scanInterval);
+        scanInterval = setInterval(detectCrimsonRed, 150);
+      }
+    }
+
+    function detectCrimsonRed() {
+      if (isLockedOn || video.readyState < 2) return;
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const size = Math.min(vw, vh) * 0.35;
+      ctx.drawImage(video, (vw - size) / 2, (vh - size) / 2, size, size, 0, 0, 64, 64);
+
+      const pixels = ctx.getImageData(0, 0, 64, 64).data;
+      let redPixelCount = 0;
+      const totalPixels = 64 * 64;
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i];
+        const g = pixels[i + 1];
+        const b = pixels[i + 2];
+        if (r > 125 && r > g * 1.45 && r > b * 1.45) {
+          redPixelCount++;
+        }
+      }
+
+      const redRatio = redPixelCount / totalPixels;
+      if (redRatio > 0.25) {
+        redFrames++;
+        document.getElementById('scanHint').textContent = `Analyzing architectural target... ${Math.min(100, redFrames * 25)}%`;
+        if (redFrames >= 4) {
+          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) to Enter Inside');
+        }
+      } else {
+        redFrames = Math.max(0, redFrames - 1);
+      }
+    }
+
+    async function onScanSuccess(message) {
+      isLockedOn = true;
+      clearInterval(scanInterval);
+
+      const scanOverlay = document.getElementById('scanOverlay');
+      const reticle = document.getElementById('reticleBox');
+      const scanLaser = document.getElementById('scanLaser');
+      const scanActions = document.getElementById('scanActions');
+      const mindarDiv = document.getElementById('mindarContainer');
+
+      reticle.classList.add('detected');
+      scanLaser.style.display = 'none';
+      document.getElementById('scanHint').textContent = message;
+
+      if (usingMindAR) {
+        mindarDiv.innerHTML = '';
+        mindarDiv.classList.add('hidden');
+        cleanMindAROverlays();
+        await startLiveWebcamBackdrop();
+      }
+
+      mv.classList.remove('hidden');
+      mv.classList.add('ar-camera-active');
+      syncModelViewerFraming();
+      positionHotspotsOnModel();
+      setTimeout(positionHotspotsOnModel, 150);
+
+      document.getElementById('infoCard').classList.remove('locked-hidden');
+      document.getElementById('eraBar').classList.remove('hidden');
+      document.getElementById('bgToggleBtn').textContent = '🎥 Camera BG: ON';
+
+      setTimeout(() => {
+        reticle.style.display = 'none';
+        scanOverlay.classList.add('locked-top');
+        scanActions.style.display = 'flex';
+      }, 600);
+    }
+
+    function toggleCameraBackdrop() {
+      showLiveCamBG = !showLiveCamBG;
+      const btn = document.getElementById('bgToggleBtn');
+      if (showLiveCamBG) {
+        video.style.display = 'block';
+        mv.classList.add('ar-camera-active');
+        btn.textContent = '🎥 Camera BG: ON';
+      } else {
+        video.style.display = 'none';
+        mv.classList.remove('ar-camera-active');
+        btn.textContent = '🌌 Studio BG: ON';
+      }
+    }
+
+    function stopAllScanners() {
+      clearInterval(scanInterval);
+      isLockedOn = false;
+      if (activeStream) {
+        activeStream.getTracks().forEach(track => track.stop());
+        activeStream = null;
+      }
+      video.srcObject = null;
+      video.style.display = 'none';
+      document.getElementById('scanOverlay').style.display = 'none';
+      document.getElementById('mindarContainer').innerHTML = '';
+      document.getElementById('mindarContainer').classList.add('hidden');
+      cleanMindAROverlays();
+    }
+
+    function setEra(era, btn) {
+      currentEra = era;
+      document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      exitInteriorView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode');
+      const era = params.get('era');
+
+      if (mode === 'scan') {
+        switchMode('scan');
+      } else if (mode === 'inside') {
+        mv.addEventListener('load', () => setTimeout(() => enterInteriorHall(), 250), { once: true });
+      }
+      if (era && ['1650', '1820', 'present'].includes(era)) {
+        const eraBtns = document.querySelectorAll('.era-btn');
+        const map = { '1650': 0, '1820': 1, 'present': 2 };
+        if (eraBtns[map[era]]) setEra(era, eraBtns[map[era]]);
+      }
+    });
   </script>
 </body>
 </html>
