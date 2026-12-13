@@ -804,51 +804,50 @@
       document.getElementById('eraBar').classList.toggle('ui-hidden', isUIHidden);
     }
 
-    function updateModelMaterials() {
-      if (!mv || !mv.model || !mv.model.materials) return;
-      const eraTint = ERA_DATA[currentEra].tint;
+function updateModelMaterials() {
+  if (!mv || !mv.model || !mv.model.materials) return;
+  const eraTint = ERA_DATA[currentEra].tint;
 
-      mv.model.materials.forEach((mat, index) => {
-        const saved = originalMaterials.get(index);
-        if (!saved) return;
+  mv.model.materials.forEach((mat, index) => {
+    const saved = originalMaterials.get(index);
+    if (!saved) return;
 
-        const name = (mat.name || '').toLowerCase();
-        const isInteriorOrProp =
-          name.includes('floor') ||
-          name.includes('stair') ||
-          name.includes('wood') ||
-          name.includes('timber') ||
-          name.includes('furniture') ||
-          name.includes('interior') ||
-          name.includes('beam') ||
-          name.includes('ground') ||
-          name.includes('paving') ||
-          name.includes('grass') ||
-          name.includes('foliage') ||
-          name.includes('gold');
+    const name = (mat.name || '').toLowerCase();
 
-        const isPaintableWall =
-          name.includes('red') ||
-          name.includes('plaster') ||
-          name.includes('wall') ||
-          name.includes('stucco') ||
-          name.includes('facade');
+    const isNonWall =
+      name.includes('floor') ||
+      name.includes('stair') ||
+      name.includes('wood') ||
+      name.includes('timber') ||
+      name.includes('furniture') ||
+      name.includes('interior') ||
+      name.includes('beam') ||
+      name.includes('ground') ||
+      name.includes('paving') ||
+      name.includes('grass') ||
+      name.includes('foliage') ||
+      name.includes('leaf') ||
+      name.includes('tree') ||
+      name.includes('glass') ||
+      name.includes('window') ||
+      name.includes('roof') ||
+      name.includes('tile') ||
+      name.includes('gold');
 
-        const isOuterShell = !isInteriorOrProp;
+    const isOuterShell = !isNonWall;
+    let baseColor = (eraTint && isOuterShell) ? [...eraTint] : [...saved.color];
 
-        let baseColor = (eraTint && isPaintableWall) ? [...eraTint] : [...saved.color];
-
-        if (isInsideBuilding && isWallCutaway && isOuterShell) {
-          mat.setAlphaMode('BLEND');
-          baseColor[3] = 0.20;
-        } else {
-          mat.setAlphaMode(saved.alphaMode || 'OPAQUE');
-          baseColor[3] = saved.color[3];
-        }
-
-        mat.pbrMetallicRoughness.setBaseColorFactor(baseColor);
-      });
+    if (isInsideBuilding && isWallCutaway && isOuterShell) {
+      mat.setAlphaMode('BLEND');
+      baseColor[3] = 0.20;
+    } else {
+      mat.setAlphaMode(saved.alphaMode || 'OPAQUE');
+      baseColor[3] = saved.color[3];
     }
+
+    mat.pbrMetallicRoughness.setBaseColorFactor(baseColor);
+  });
+}
 
     function toggleWallCutaway() {
       isWallCutaway = !isWallCutaway;
