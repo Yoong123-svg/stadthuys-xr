@@ -49,55 +49,59 @@
       object-fit: cover; z-index: 1; display: none; pointer-events: none;
     }
 
-    /* Top-Left Menu Return Link */
+    /* Top-Left Menu Return Button */
     .brand-header {
-      position: fixed; top: 14px; left: 16px; z-index: 999;
+      position: fixed; top: 14px; left: 16px; z-index: 1100;
       display: flex; align-items: center; gap: 8px;
+      pointer-events: auto; touch-action: manipulation;
     }
     .menu-return-btn {
-      height: 36px; padding: 0 13px; border-radius: 10px;
-      text-decoration: none;
+      height: 36px; padding: 0 14px; border-radius: 10px;
       background: var(--glass-panel); backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border); color: var(--gold-light);
       display: inline-flex; align-items: center; gap: 6px;
-      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
-      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+      cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
       transition: all 0.2s ease;
     }
-    .menu-return-btn:hover {
-      border-color: var(--gold-primary); background: rgba(212, 175, 55, 0.16);
+    .menu-return-btn:hover, .menu-return-btn:active {
+      border-color: var(--gold-primary);
+      background: rgba(212, 175, 55, 0.22);
+      color: #fff;
     }
 
     /* Top-Right Utility Controls */
     .hud-utility {
-      position: fixed; top: 14px; right: 16px; z-index: 999;
-      display: flex; gap: 6px;
+      position: fixed; top: 14px; right: 16px; z-index: 1100;
+      display: flex; gap: 6px; touch-action: manipulation;
     }
     .icon-btn {
       width: 36px; height: 36px; border-radius: 10px;
       background: var(--glass-panel); backdrop-filter: blur(14px);
       border: 1px solid rgba(255,255,255,0.14); color: var(--text-main);
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 14px; transition: all 0.2s ease;
+      cursor: pointer; font-size: 14px; touch-action: manipulation;
+      transition: all 0.2s ease;
     }
     .icon-btn:hover, .icon-btn.active {
       border-color: var(--gold-primary); color: var(--gold-primary);
     }
 
-    /* Center Multi-Level Mode Switcher */
+    /* Center Mode Switcher */
     .hud-top {
       position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
-      z-index: 999; display: flex; gap: 3px; align-items: center;
+      z-index: 1050; display: flex; gap: 3px; align-items: center;
       background: var(--glass-panel); backdrop-filter: blur(16px);
       padding: 4px; border-radius: 999px;
       border: 1px solid var(--glass-border);
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      max-width: 96vw; overflow-x: auto;
+      max-width: 96vw; overflow-x: auto; touch-action: manipulation;
     }
     .mode-btn {
       border: none; padding: 7px 11px; border-radius: 999px; white-space: nowrap;
       font-family: var(--font-sans); font-size: 11px; font-weight: 600;
-      letter-spacing: 0.02em; cursor: pointer;
+      letter-spacing: 0.02em; cursor: pointer; touch-action: manipulation;
       background: transparent; color: var(--text-muted); transition: all 0.25s ease;
     }
     .mode-btn.active {
@@ -110,15 +114,15 @@
       box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
     }
     .mode-btn.quiz-active {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #051b11; font-weight: 700;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+      background: linear-gradient(135deg, #f2ce6b, #c29329);
+      color: #1a1103; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.45);
     }
 
     /* Active Interior Cutaway Control Pill */
     .interior-banner {
       position: fixed; top: 102px; left: 50%; transform: translateX(-50%);
-      z-index: 998; display: none; align-items: center; gap: 8px;
+      z-index: 1040; display: none; align-items: center; gap: 8px;
       background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(12px);
       border: 1px solid var(--gold-primary); border-radius: 999px;
       padding: 5px 12px; font-size: 11px; font-weight: 600; color: var(--gold-light);
@@ -229,6 +233,7 @@
       border: 1px solid var(--glass-border); border-radius: 18px;
       padding: 14px 16px; box-shadow: 0 18px 40px rgba(0,0,0,0.6);
       transition: opacity 0.3s ease, transform 0.3s ease;
+      touch-action: manipulation;
     }
     .info-card.locked-hidden, .ui-hidden {
       opacity: 0 !important; pointer-events: none !important;
@@ -276,6 +281,7 @@
       padding: 6px; border-radius: 14px; border: 1px solid var(--glass-border);
       box-shadow: 0 12px 30px rgba(0,0,0,0.5);
       transition: opacity 0.3s ease, transform 0.3s ease;
+      touch-action: manipulation;
     }
     .era-btn {
       flex: 1; border: 1px solid transparent; background: rgba(255,255,255,0.04);
@@ -290,102 +296,235 @@
       box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
     }
 
-    /* Level 3 Interactive Historical Quiz Modal (Change ID C4) */
+    /* =====================================================================
+       HERITAGE CHALLENGE QUIZ MODAL (Architectural Crest & Stepped Nodes)
+       ===================================================================== */
     .quiz-modal-backdrop {
       position: fixed; inset: 0; z-index: 1200;
-      background: rgba(4, 6, 12, 0.86); backdrop-filter: blur(14px);
+      background: rgba(4, 6, 12, 0.88); backdrop-filter: blur(14px);
       display: none; align-items: center; justify-content: center;
-      padding: 16px; touch-action: auto;
+      padding: 54px 14px 16px; overflow-y: auto; touch-action: auto;
     }
     .quiz-modal-backdrop.open { display: flex; }
-    .quiz-modal {
-      width: 100%; max-width: 480px;
-      background: #0d1322; border: 1px solid var(--gold-primary);
-      border-radius: 20px; padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+
+    .heritage-quiz-frame {
+      position: relative; width: 100%; max-width: 520px;
+      background: linear-gradient(180deg, #1b1721 0%, #120f17 100%);
+      border: 2px solid #c9a24b;
+      border-radius: 16px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 3px #231d29,
+        inset 0 0 0 4px rgba(212, 175, 55, 0.35);
       animation: modalPop 0.24s ease;
     }
     @keyframes modalPop {
-      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .quiz-header {
+
+    .quiz-roof-crest {
+      position: absolute; top: -46px; left: 50%; transform: translateX(-50%);
+      width: 230px; height: 52px; pointer-events: none; z-index: 5;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.7));
+    }
+
+    .quiz-banner {
+      position: relative;
+      background: linear-gradient(180deg, #69191c 0%, #460e11 100%);
+      border-bottom: 2px solid #c9a24b;
+      border-radius: 14px 14px 0 0;
+      padding: 17px 42px 13px;
+      text-align: center;
+    }
+    .quiz-banner-title {
+      font-family: var(--font-display);
+      font-size: clamp(15px, 4vw, 20px);
+      font-weight: 800; letter-spacing: 0.05em;
+      color: #f7e6b5;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .quiz-banner-sub {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 4px; font-size: 9.5px; font-weight: 700;
+      letter-spacing: 0.16em; text-transform: uppercase; color: #e2c57e;
+    }
+    .quiz-banner-sub::before, .quiz-banner-sub::after {
+      content: ''; height: 1px; width: 24px; background: rgba(226, 197, 126, 0.55);
+    }
+    .quiz-close-circle {
+      position: absolute; top: 11px; right: 11px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(18, 12, 15, 0.75);
+      border: 1.5px solid #c9a24b; color: #f7e6b5;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .quiz-close-circle:hover { background: #c1121f; color: #fff; }
+
+    .quiz-inner { padding: 13px 16px 16px; }
+
+    .quiz-status-strip {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 10px; margin-bottom: 12px;
     }
-    .quiz-level-tag {
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.1em; color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 4px 10px; border-radius: 999px;
+    .quiz-step-label {
+      font-size: 11px; font-style: italic; color: #d6cbb8; margin-bottom: 5px;
     }
-    .quiz-close-btn {
-      background: rgba(255, 255, 255, 0.08); border: none; color: #fff;
-      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-      font-size: 15px; display: flex; align-items: center; justify-content: center;
+    .quiz-nodes { display: flex; align-items: center; }
+    .q-node {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      background: #221d28; border: 1.5px solid #6b5d47; color: #9c8f7a;
+      transition: all 0.25s ease;
     }
-    .quiz-close-btn:hover { background: var(--crimson-bright); }
-    .quiz-progress-row {
-      display: flex; justify-content: space-between; font-size: 12px;
-      color: var(--text-muted); margin-bottom: 8px; font-weight: 600;
+    .q-node.active {
+      background: radial-gradient(circle at 35% 35%, #a12327, #591013);
+      border: 2px solid #f2ce6b; color: #fff;
+      box-shadow: 0 0 12px rgba(242, 206, 107, 0.5);
+      transform: scale(1.08);
     }
-    .quiz-question {
-      font-family: var(--font-display); font-size: 16px; font-weight: 700;
-      color: #fff; line-height: 1.4; margin-bottom: 14px;
+    .q-node.done {
+      background: #2f5e46; border-color: #6ee7b7; color: #ecfdf5;
     }
-    .quiz-options {
-      display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+    .q-node-line {
+      width: 15px; height: 2px; border-top: 1.5px dashed #6b5d47;
     }
-    .quiz-opt-btn {
-      width: 100%; text-align: left; padding: 11px 13px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px; color: var(--text-main);
-      font-family: var(--font-sans); font-size: 13px; font-weight: 500;
-      cursor: pointer; transition: all 0.2s ease;
+    .q-node-line.done { border-top: 1.5px solid #c9a24b; }
+
+    .quiz-trophy-box {
+      display: flex; align-items: center; gap: 7px;
+      background: linear-gradient(180deg, #f6e7c1 0%, #dfc484 100%);
+      border: 1.5px solid #9e7728;
+      border-radius: 9px; padding: 5px 10px;
+      color: #2b1d08; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
-    .quiz-opt-btn:hover:not(:disabled) {
-      border-color: var(--gold-primary);
-      background: rgba(212, 175, 55, 0.12);
+    .trophy-icon { font-size: 18px; line-height: 1; }
+    .trophy-text small {
+      display: block; font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; color: #6e4f16;
     }
-    .quiz-opt-btn.correct {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: #10b981; color: #a7f3d0; font-weight: 700;
+    .trophy-text strong {
+      font-family: var(--font-display); font-size: 13.5px; font-weight: 800; color: #241604;
     }
-    .quiz-opt-btn.wrong {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: #ef4444; color: #fecaca;
+
+    .quiz-card-panel {
+      background: linear-gradient(180deg, #27202b 0%, #1e1822 100%);
+      border: 1px solid rgba(201, 162, 75, 0.42);
+      border-radius: 12px; padding: 13px;
     }
-    .quiz-feedback {
-      display: none; padding: 11px 13px; border-radius: 12px;
-      font-size: 12px; line-height: 1.5; margin-bottom: 12px;
+    .quiz-prompt-row {
+      display: grid; grid-template-columns: 1fr 110px; gap: 10px;
+      align-items: center; margin-bottom: 11px;
     }
-    .quiz-feedback.show { display: block; }
-    .quiz-feedback.ok {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
+    .quiz-question-text {
+      font-family: var(--font-display);
+      font-size: clamp(13.5px, 3.5vw, 15.5px);
+      font-weight: 700; line-height: 1.38; color: #f9edd0;
+    }
+    .quiz-building-art {
+      width: 110px; height: 70px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
+    }
+
+    .quiz-options-list {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .heritage-opt-btn {
+      position: relative; width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px;
+      background: linear-gradient(90deg, rgba(48, 40, 52, 0.9) 0%, rgba(36, 30, 41, 0.95) 100%);
+      border: 1.5px solid rgba(201, 162, 75, 0.28);
+      border-radius: 10px; color: #f3ead8;
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+      text-align: left; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .heritage-opt-btn:hover:not(:disabled) {
+      border-color: #f2ce6b;
+      background: linear-gradient(90deg, rgba(84, 65, 42, 0.55) 0%, rgba(56, 44, 34, 0.85) 100%);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.24);
+    }
+    .heritage-opt-btn.correct {
+      border-color: #10b981;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.28) 0%, rgba(16, 85, 62, 0.45) 100%);
       color: #d1fae5;
     }
-    .quiz-feedback.bad {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
+    .heritage-opt-btn.wrong {
+      border-color: #ef4444;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.26) 0%, rgba(110, 24, 28, 0.45) 100%);
       color: #fee2e2;
     }
-    .quiz-footer {
-      display: flex; justify-content: flex-end; gap: 8px;
+    .opt-left { display: flex; align-items: center; gap: 9px; }
+    .opt-emblem {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
     }
-    .quiz-action-btn {
-      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
-      color: #080b12; border: none; font-weight: 700; font-size: 12.5px;
-      padding: 9px 16px; border-radius: 10px; cursor: pointer;
+    .opt-watermark {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 10px;
+      color: rgba(212, 175, 55, 0.32); flex-shrink: 0;
     }
-    .quiz-secondary-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text-main); font-weight: 600; font-size: 12.5px;
-      padding: 9px 14px; border-radius: 10px; cursor: pointer;
+
+    .curator-note {
+      display: none; margin-top: 9px; padding: 9px 11px;
+      border-radius: 9px; font-size: 11.5px; line-height: 1.48;
+    }
+    .curator-note.show { display: block; }
+    .curator-note.hint-mode {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: #f7e6b5;
+    }
+    .curator-note.ok {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #d1fae5;
+    }
+    .curator-note.bad {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fee2e2;
+    }
+
+    .quiz-bottom-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-top: 11px; flex-wrap: wrap;
+    }
+    .quiz-key-banner {
+      flex: 1; min-width: 200px;
+      display: flex; align-items: center; gap: 7px;
+      background: linear-gradient(90deg, #e5c675 0%, #cfa84c 100%);
+      color: #241604; font-size: 10.5px; font-weight: 700;
+      padding: 6px 10px; border-radius: 8px;
+    }
+    .quiz-hint-btn {
+      background: linear-gradient(180deg, #332a38 0%, #221b26 100%);
+      border: 1.5px solid #c9a24b; color: #f7e6b5;
+      font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+      padding: 6px 11px; border-radius: 8px; cursor: pointer;
+    }
+    .quiz-hint-btn:hover { background: #c9a24b; color: #1a1205; }
+    .quiz-continue-btn {
+      display: none;
+      background: linear-gradient(135deg, #f2ce6b, #c29329);
+      border: none; color: #1a1103;
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 800;
+      padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    }
+    .quiz-continue-btn.show { display: inline-block; }
+
+    @media (max-width: 480px) {
+      .quiz-prompt-row { grid-template-columns: 1fr; }
+      .quiz-building-art { display: none; }
     }
   </style>
 </head>
@@ -396,7 +535,7 @@
 
   <!-- Return to Main Menu Homepage (index.html) -->
   <header class="brand-header">
-    <a href="./index.html" id="menuReturnLink" class="menu-return-btn" onclick="stopSpeech()">⌂ Menu</a>
+    <button type="button" id="menuReturnLink" class="menu-return-btn" onclick="returnToMainMenu(event)">⌂ Menu</button>
   </header>
 
   <!-- Top-Right Utility Controls -->
@@ -405,7 +544,7 @@
     <button class="icon-btn" id="toggleHudBtn" title="Hide/Show Info Panels" onclick="toggleCleanUI()">👁</button>
   </div>
 
-  <!-- Multi-Level Mode Switcher (Level 1: Explore, Level 2: Discover, Level 3: Participate) -->
+  <!-- Mode Switcher -->
   <nav class="hud-top">
     <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Exterior</button>
     <button id="btnInterior" class="mode-btn" onclick="enterInteriorHall()">2. Inside View</button>
@@ -415,7 +554,7 @@
 
   <!-- Active Interior Cutaway Control Pill -->
   <div class="interior-banner" id="interiorBanner">
-    <span>🏛️ Level 2 • Inside View</span>
+    <span>🏛️ Inside Building View</span>
     <button class="banner-pill-btn" id="cutawayToggleBtn" onclick="toggleWallCutaway()">Walls: Cutaway ON</button>
     <button class="banner-pill-btn" onclick="exitInteriorView()">↩ Outside</button>
   </div>
@@ -493,7 +632,7 @@
   <!-- Museum Curator Information Card -->
   <section class="info-card" id="infoCard">
     <div class="info-header">
-      <div class="info-badge" id="eraBadge">Level 1 • Present Day UNESCO Heritage</div>
+      <div class="info-badge" id="eraBadge">Present Day • UNESCO Heritage</div>
       <div class="card-controls">
         <button class="mini-ctrl-btn" id="audioGuideBtn" onclick="toggleAudioGuide()">🔊 Audio</button>
         <button class="mini-ctrl-btn" title="Previous Room" onclick="stepHotspot(-1)">‹</button>
@@ -503,7 +642,7 @@
     </div>
     <h2 class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</h2>
     <p class="info-desc" id="eraDesc">
-      Explore the 3D exterior, tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz" to test your knowledge of The Stadthuys.
+      Explore the 3D exterior, tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz" to take The Stadthuys Heritage Challenge.
     </p>
   </section>
 
@@ -514,14 +653,31 @@
     <button class="era-btn active" onclick="setEra('present', this)">Present Red</button>
   </footer>
 
-  <!-- Level 3: Interactive Historical Quiz Modal (Change ID C4) -->
+  <!-- THE STADTHUYS HERITAGE CHALLENGE MODAL -->
   <div class="quiz-modal-backdrop" id="quizModalBackdrop" onclick="if(event.target===this) closeHistoricalQuiz()">
-    <div class="quiz-modal">
-      <div class="quiz-header">
-        <span class="quiz-level-tag">Level 3 • Historical Knowledge Quiz</span>
-        <button class="quiz-close-btn" onclick="closeHistoricalQuiz()" title="Close Quiz">✕</button>
+    <div class="heritage-quiz-frame">
+      <!-- Architectural Building Crest SVG -->
+      <svg class="quiz-roof-crest" viewBox="0 0 240 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M52 46 C62 34, 74 34, 82 44" stroke="#d4af37" stroke-width="2" fill="none"/>
+        <path d="M188 46 C178 34, 166 34, 158 44" stroke="#d4af37" stroke-width="2" fill="none"/>
+        <rect x="84" y="24" width="72" height="24" rx="2" fill="#d8b467" stroke="#6b4a14" stroke-width="1.5"/>
+        <polygon points="80,24 120,8 160,24" fill="#9e2a2b" stroke="#f3e5ab" stroke-width="1.5"/>
+        <rect x="114" y="2" width="12" height="8" fill="#d8b467" stroke="#6b4a14" stroke-width="1"/>
+        <rect x="92" y="29" width="7" height="11" rx="3" fill="#460e11"/>
+        <rect x="104" y="29" width="7" height="11" rx="3" fill="#460e11"/>
+        <rect x="116" y="29" width="8" height="14" rx="3" fill="#460e11"/>
+        <rect x="129" y="29" width="7" height="11" rx="3" fill="#460e11"/>
+        <rect x="141" y="29" width="7" height="11" rx="3" fill="#460e11"/>
+      </svg>
+
+      <!-- Crimson & Gold Header Banner -->
+      <div class="quiz-banner">
+        <div class="quiz-banner-title">HISTORICAL KNOWLEDGE QUIZ</div>
+        <div class="quiz-banner-sub">THE STADTHUYS HERITAGE CHALLENGE</div>
+        <button class="quiz-close-circle" onclick="closeHistoricalQuiz()" title="Close Challenge">✕</button>
       </div>
-      <div id="quizBody"></div>
+
+      <div class="quiz-inner" id="quizBody"></div>
     </div>
   </div>
 
@@ -547,25 +703,25 @@
     const HOTSPOTS = [
       {
         key: 'facade',
-        badge: 'Level 2 • Room 01 / 04 • Left Wing',
+        badge: 'Room 01 / 04 • Left Wing',
         title: 'Dutch Governor’s Council Chamber',
         desc: 'West Wing interior: thick lime-plastered brick walls insulate the council hall where Dutch VOC officials held administrative assemblies in the 17th century.'
       },
       {
         key: 'staircase',
-        badge: 'Level 2 • Room 02 / 04 • Central Foyer',
+        badge: 'Room 02 / 04 • Central Foyer',
         title: 'Grand Ceremonial Staircase & Reception Hall',
         desc: 'Main entrance interior: heavy timber beams and wide hardwood floorboards connect the twin exterior staircase to the central reception gallery.'
       },
       {
         key: 'windows',
-        badge: 'Level 2 • Room 03 / 04 • East Wing',
+        badge: 'Room 03 / 04 • East Wing',
         title: 'Louvered Gallery & Ethnography Rooms',
         desc: 'East Wing interior: tall teakwood louvered shutters filter tropical daylight across the inner corridors while drawing cool sea breezes through the rooms.'
       },
       {
         key: 'roof',
-        badge: 'Level 2 • Room 04 / 04 • Upper Level',
+        badge: 'Room 04 / 04 • Upper Level',
         title: 'Upper Timber Hall & Clay-Tile Roof Structure',
         desc: 'Upper level interior: supported by massive tropical hardwood joists and steep pitched rafters built to withstand Malacca’s monsoon storms.'
       }
@@ -573,24 +729,42 @@
 
     const ERA_DATA = {
       '1650': {
-        badge: 'Level 1 • 1650 Dutch Colonial Era',
+        badge: '1650 • Dutch Colonial Era',
         title: 'White Lime-Plaster & Stone Residence',
         desc: 'Built in 1650 as the Dutch Governor’s residence with white lime-plastered walls. Tap "2. Inside View" or pins 1–4 to inspect inside.',
         tint: [0.52, 0.50, 0.47, 1.0]
       },
       '1820': {
-        badge: 'Level 1 • 1820s British Colonial Period',
+        badge: '1820s • British Colonial Period',
         title: 'Ochre & Red Laterite Repainting',
         desc: 'Converted into British administrative offices and the Malacca Free School after 1824. Tap "2. Inside View" or pins 1–4 to inspect inside.',
         tint: [0.76, 0.46, 0.30, 1.0]
       },
       'present': {
-        badge: 'Level 1 • Present Day UNESCO Heritage',
+        badge: 'Present Day • UNESCO Heritage',
         title: 'The Stadthuys (Melaka Heritage Museum)',
-        desc: 'Explore the 3D exterior, tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz" to test your knowledge of The Stadthuys.',
+        desc: 'Explore the 3D exterior, tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz" to take The Stadthuys Heritage Challenge.',
         tint: null
       }
     };
+
+    async function returnToMainMenu(e) {
+      if (e) e.preventDefault();
+      stopSpeech();
+      stopAllScanners();
+
+      const candidates = ['index.html', './index.html', 'index_2.html'];
+      for (const path of candidates) {
+        try {
+          const res = await fetch(path, { method: 'HEAD' });
+          if (res.ok) {
+            window.location.assign(path);
+            return;
+          }
+        } catch (err) {}
+      }
+      window.location.assign('index.html');
+    }
 
     function stopSpeech() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -1050,59 +1224,80 @@
       exitInteriorView();
     }
 
-    /* Level 3 Interactive Historical Quiz (Section 5.3 & Change ID C4) */
+    /* THE STADTHUYS HERITAGE CHALLENGE (100 Pts per Question) */
     const QUIZ_QUESTIONS = [
       {
-        q: '1. During which period was The Stadthuys originally built?',
+        q: '1. DURING WHICH PERIOD WAS THE STADTHUYS ORIGINALLY BUILT?',
+        hint: 'Curator Clue: The word "Stadthuys" means "City Hall" in old 17th-century Dutch.',
         options: [
-          'A. British Colonial Period',
-          'B. Dutch Colonial Period',
-          'C. Modern Period'
+          { icon: '🕰️', seal: 'UK', label: 'A. British Colonial Period' },
+          { icon: '⛵', seal: 'VOC', label: 'B. Dutch Colonial Period' },
+          { icon: '🏛️', seal: 'MOD', label: 'C. Modern Period' }
         ],
         answer: 1,
-        explanation: 'The Stadthuys was originally built in 1650 during the Dutch colonial period as the residence of the Dutch Governor.'
+        explanation: 'The Stadthuys was originally built in 1650 during the Dutch colonial period as the official residence of the Dutch Governor.'
       },
       {
-        q: '2. What was the original exterior facade appearance of The Stadthuys in 1650?',
+        q: '2. WHAT WAS THE ORIGINAL EXTERIOR FACADE FINISH OF THE STADTHUYS IN 1650?',
+        hint: 'Curator Clue: Switch to the "1650 Dutch" era below—it was painted white before later colonial repaints.',
         options: [
-          'A. White lime-plastered masonry',
-          'B. Bright crimson-red stucco',
-          'C. Exposed glass and steel panels'
+          { icon: '🧱', seal: '1650', label: 'A. White lime-plastered masonry' },
+          { icon: '🎨', seal: 'RED', label: 'B. Bright crimson-red stucco' },
+          { icon: '🪟', seal: 'GLS', label: 'C. Exposed glass and steel panels' }
         ],
         answer: 0,
         explanation: 'In 1650, The Stadthuys featured a white lime-plastered appearance before later colonial repainting.'
       },
       {
-        q: '3. How was The Stadthuys repurposed during the British Colonial Period after 1824?',
+        q: '3. HOW WAS THE STADTHUYS REPURPOSED DURING THE BRITISH COLONIAL PERIOD AFTER 1824?',
+        hint: 'Curator Clue: After the Anglo-Dutch Treaty of 1824, it housed government offices and Malacca’s famous Free School.',
         options: [
-          'A. A maritime lighthouse and naval dock',
-          'B. Administrative offices and the Malacca Free School',
-          'C. A royal palace for visiting monarchs'
+          { icon: '⚓', seal: 'SEA', label: 'A. A maritime lighthouse and naval dock' },
+          { icon: '📜', seal: '1824', label: 'B. Administrative offices and the Malacca Free School' },
+          { icon: '👑', seal: 'RYL', label: 'C. A royal palace for visiting monarchs' }
         ],
         answer: 1,
         explanation: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School.'
       },
       {
-        q: '4. Which architectural feature ventilates the East Gallery corridors naturally?',
+        q: '4. WHICH ARCHITECTURAL FEATURE VENTILATES THE EAST GALLERY CORRIDORS NATURALLY?',
+        hint: 'Curator Clue: Check Hotspot Pin #3 (East Gallery) — tall wooden shutters filter sunlight and catch sea breezes.',
         options: [
-          'A. Underground stone aqueducts',
-          'B. Tall tropical teakwood louvered shutters',
-          'C. Motorized rooftop skylights'
+          { icon: '💧', seal: 'AQD', label: 'A. Underground stone aqueducts' },
+          { icon: '🪟', seal: 'TEAK', label: 'B. Tall tropical teakwood louvered shutters' },
+          { icon: '☀️', seal: 'SKY', label: 'C. Motorized rooftop skylights' }
         ],
         answer: 1,
         explanation: 'Tall teakwood louvered shutters filter tropical daylight across the East Wing while drawing cool sea breezes through the interior.'
       },
       {
-        q: '5. Which organization currently preserves The Stadthuys as the Museum of History and Ethnography?',
+        q: '5. WHICH ORGANIZATION CURRENTLY PRESERVES THE STADTHUYS AS A HERITAGE MUSEUM?',
+        hint: 'Curator Clue: This Melaka state museum corporation manages the Museum of History and Ethnography.',
         options: [
-          'A. Melaka Museum Corporation (PERZIM)',
-          'B. Dutch East India Company (VOC)',
-          'C. British Straits Settlements Board'
+          { icon: '🏛️', seal: 'MLK', label: 'A. Melaka Museum Corporation (PERZIM)' },
+          { icon: '⛵', seal: 'VOC', label: 'B. Dutch East India Company (VOC)' },
+          { icon: '🛡️', seal: 'STR', label: 'C. British Straits Settlements Board' }
         ],
         answer: 0,
         explanation: 'The Stadthuys is preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone.'
       }
     ];
+
+    const BUILDING_ART_SVG = `
+      <svg class="quiz-building-art" viewBox="0 0 140 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 78 H132" stroke="#c9a24b" stroke-width="1.5"/>
+        <rect x="22" y="38" width="96" height="40" fill="#8b6b43" stroke="#e5c675" stroke-width="1.2"/>
+        <polygon points="16,38 70,16 124,38" fill="#69191c" stroke="#e5c675" stroke-width="1.2"/>
+        <rect x="64" y="6" width="12" height="11" fill="#8b6b43" stroke="#e5c675" stroke-width="1"/>
+        <line x1="70" y1="0" x2="70" y2="6" stroke="#f7e6b5" stroke-width="1.2"/>
+        <polygon points="70,1 80,3.5 70,6" fill="#c1121f"/>
+        <polygon points="48,78 60,56 80,56 92,78" fill="#5e462a" stroke="#e5c675" stroke-width="1"/>
+        <rect x="30" y="45" width="9" height="14" rx="4" fill="#2b1d12"/>
+        <rect x="44" y="45" width="9" height="14" rx="4" fill="#2b1d12"/>
+        <rect x="87" y="45" width="9" height="14" rx="4" fill="#2b1d12"/>
+        <rect x="101" y="45" width="9" height="14" rx="4" fill="#2b1d12"/>
+      </svg>
+    `;
 
     let quizIndex = 0;
     let quizScore = 0;
@@ -1123,25 +1318,38 @@
       document.getElementById('quizModalBackdrop').classList.remove('open');
     }
 
+    function toggleQuizHint() {
+      const note = document.getElementById('curatorNote');
+      if (!note || quizAnswered) return;
+      const item = QUIZ_QUESTIONS[quizIndex];
+      if (note.classList.contains('show')) {
+        note.classList.remove('show');
+      } else {
+        note.className = 'curator-note show hint-mode';
+        note.textContent = `💡 ${item.hint}`;
+      }
+    }
+
     function renderQuizQuestion() {
       const body = document.getElementById('quizBody');
       if (quizIndex >= QUIZ_QUESTIONS.length) {
-        const pct = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+        const totalPts = quizScore * 100;
+        const maxPts = QUIZ_QUESTIONS.length * 100;
         body.innerHTML = `
-          <div style="text-align:center; padding: 8px 4px;">
-            <div style="font-size:34px; margin-bottom:8px;">🏆</div>
-            <h3 class="quiz-question" style="margin-bottom:8px;">Heritage Quiz Completed!</h3>
-            <p style="font-size:14px; color:var(--gold-light); font-weight:700; margin-bottom:10px;">
-              Final Score: ${quizScore} / ${QUIZ_QUESTIONS.length} (${pct}%)
+          <div class="quiz-card-panel" style="text-align:center; padding: 16px 12px;">
+            <div style="font-size:38px; margin-bottom:8px;">🏆</div>
+            <h3 class="quiz-question-text" style="font-size:17px; margin-bottom:6px;">HERITAGE CHALLENGE COMPLETED!</h3>
+            <p style="font-size:14px; color:#f2ce6b; font-weight:800; margin-bottom:10px;">
+              Final Score: ${totalPts} / ${maxPts} Pts (${quizScore} of ${QUIZ_QUESTIONS.length} Correct)
             </p>
-            <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:16px;">
+            <p style="font-size:12px; color:#d6cbb8; line-height:1.55; margin-bottom:16px;">
               ${quizScore >= 4
-                ? 'Excellent work! You have mastered the Dutch, British, and UNESCO heritage evolution of The Stadthuys.'
-                : 'Great effort! Switch to 2. Inside View or toggle the 1650/1820/Present timeline below to inspect more details.'}
+                ? 'Outstanding achievement! You have mastered the Dutch, British, and UNESCO heritage story of The Stadthuys.'
+                : 'Well played! Switch to 2. Inside View or toggle the 1650/1820/Present timeline below to inspect more details.'}
             </p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-              <button class="quiz-secondary-btn" onclick="openHistoricalQuiz()">↻ Retry Quiz</button>
-              <button class="quiz-action-btn" onclick="closeHistoricalQuiz()">Return to 3D Model</button>
+              <button class="quiz-hint-btn" onclick="openHistoricalQuiz()">↻ Play Again</button>
+              <button class="quiz-continue-btn show" onclick="closeHistoricalQuiz()">Return to 3D Model</button>
             </div>
           </div>
         `;
@@ -1150,20 +1358,58 @@
 
       const item = QUIZ_QUESTIONS[quizIndex];
       quizAnswered = false;
+
+      const nodesHtml = QUIZ_QUESTIONS.map((_, idx) => {
+        const state = idx < quizIndex ? 'done' : (idx === quizIndex ? 'active' : '');
+        const line = idx < QUIZ_QUESTIONS.length - 1
+          ? `<div class="q-node-line ${idx < quizIndex ? 'done' : ''}"></div>`
+          : '';
+        return `<div class="q-node ${state}">${idx + 1}</div>${line}`;
+      }).join('');
+
       body.innerHTML = `
-        <div class="quiz-progress-row">
-          <span>Question ${quizIndex + 1} of ${QUIZ_QUESTIONS.length}</span>
-          <span>Score: ${quizScore}</span>
+        <div class="quiz-status-strip">
+          <div>
+            <div class="quiz-step-label">Question ${quizIndex + 1} of ${QUIZ_QUESTIONS.length}</div>
+            <div class="quiz-nodes">${nodesHtml}</div>
+          </div>
+          <div class="quiz-trophy-box">
+            <span class="trophy-icon">🏆</span>
+            <div class="trophy-text">
+              <small>Score:</small>
+              <strong>${quizScore * 100} Pts</strong>
+            </div>
+          </div>
         </div>
-        <h3 class="quiz-question">${item.q}</h3>
-        <div class="quiz-options">
-          ${item.options.map((opt, idx) => `
-            <button class="quiz-opt-btn" id="qOpt${idx}" onclick="submitQuizAnswer(${idx})">${opt}</button>
-          `).join('')}
+
+        <div class="quiz-card-panel">
+          <div class="quiz-prompt-row">
+            <h3 class="quiz-question-text">${item.q}</h3>
+            ${BUILDING_ART_SVG}
+          </div>
+
+          <div class="quiz-options-list">
+            ${item.options.map((opt, idx) => `
+              <button class="heritage-opt-btn" id="qOpt${idx}" onclick="submitQuizAnswer(${idx})">
+                <span class="opt-left">
+                  <span class="opt-emblem">${opt.icon}</span>
+                  <span>${opt.label}</span>
+                </span>
+                <span class="opt-watermark">${opt.seal}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="curator-note" id="curatorNote"></div>
         </div>
-        <div class="quiz-feedback" id="quizFeedback"></div>
-        <div class="quiz-footer">
-          <button class="quiz-action-btn" id="quizNextBtn" style="display:none;" onclick="nextQuizQuestion()">
+
+        <div class="quiz-bottom-bar">
+          <div class="quiz-key-banner" id="quizKeyBanner">
+            <span>🔑</span>
+            <span>Select an answer to reveal curator history • 100 Pts</span>
+          </div>
+          <button class="quiz-hint-btn" id="quizHintBtn" onclick="toggleQuizHint()">Hint 💡</button>
+          <button class="quiz-continue-btn" id="quizNextBtn" onclick="nextQuizQuestion()">
             ${quizIndex === QUIZ_QUESTIONS.length - 1 ? 'See Final Score ›' : 'Next Question ›'}
           </button>
         </div>
@@ -1184,13 +1430,26 @@
         else if (idx === selectedIdx) btn.classList.add('wrong');
       });
 
-      const fb = document.getElementById('quizFeedback');
-      fb.className = `quiz-feedback show ${isCorrect ? 'ok' : 'bad'}`;
-      fb.textContent = isCorrect
-        ? `✓ Correct! ${item.explanation}`
-        : `✕ Incorrect. ${item.explanation}`;
+      const trophyStrong = document.querySelector('.trophy-text strong');
+      if (trophyStrong) trophyStrong.textContent = `${quizScore * 100} Pts`;
 
-      document.getElementById('quizNextBtn').style.display = 'inline-block';
+      const note = document.getElementById('curatorNote');
+      note.className = `curator-note show ${isCorrect ? 'ok' : 'bad'}`;
+      note.textContent = isCorrect
+        ? `✓ +100 Pts! ${item.explanation}`
+        : `✕ Not quite. ${item.explanation}`;
+
+      const keyBanner = document.getElementById('quizKeyBanner');
+      if (keyBanner) {
+        keyBanner.innerHTML = isCorrect
+          ? `<span>✨</span><span>Curator History Unlocked • +100 Pts Earned!</span>`
+          : `<span>📜</span><span>Curator History Unlocked • Review Note Above</span>`;
+      }
+
+      const hintBtn = document.getElementById('quizHintBtn');
+      if (hintBtn) hintBtn.style.display = 'none';
+
+      document.getElementById('quizNextBtn').classList.add('show');
     }
 
     function nextQuizQuestion() {
@@ -1198,18 +1457,7 @@
       renderQuizQuestion();
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      // Verify whether index.html or index_2.html exists for Menu button
-      try {
-        const resIdx = await fetch('./index.html', { method: 'HEAD' });
-        if (!resIdx.ok) {
-          const resFallback = await fetch('./index_2.html', { method: 'HEAD' });
-          if (resFallback.ok) {
-            document.getElementById('menuReturnLink').setAttribute('href', './index_2.html');
-          }
-        }
-      } catch (e) {}
-
+    window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const mode = params.get('mode');
       const era = params.get('era');
