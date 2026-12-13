@@ -3,376 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Stadthuys XR — Melaka Heritage Exhibition Portal</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <title>The Stadthuys XR — Melaka Heritage</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
-    :root {
-      --bg-obsidian: #070a11;
-      --bg-card: rgba(15, 21, 34, 0.85);
-      --glass-border: rgba(212, 175, 55, 0.28);
-      --gold-primary: #d4af37;
-      --gold-light: #f3e5ab;
-      --crimson-accent: #9e2a2b;
-      --crimson-bright: #c1121f;
-      --text-main: #f8fafc;
-      --text-muted: #cbd5e1;
-      --font-display: 'Cinzel', Georgia, serif;
-      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      background: radial-gradient(circle at 50% 0%, #192236 0%, #090d16 55%, #05070c 100%);
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      min-height: 100vh;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #121010;
+      color: #ffffff;
+      overflow: hidden;
     }
-
-    /* Top Navigation Bar */
-    .navbar {
-      position: sticky; top: 0; z-index: 100;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 24px;
-      background: rgba(7, 10, 17, 0.88); backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--glass-border);
+    model-viewer {
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, #2d1f1d 0%, #0f0d0d 100%);
     }
-    .nav-brand {
-      font-family: var(--font-display); font-size: 16px; font-weight: 800;
-      letter-spacing: 0.06em; color: var(--gold-light);
-      display: flex; align-items: center; gap: 10px;
+    .top-bar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
     }
-    .nav-badge {
-      font-family: var(--font-sans); font-size: 10px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.08em;
-      padding: 3px 8px; border-radius: 6px;
-      background: rgba(212, 175, 55, 0.16); color: var(--gold-primary);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+    .info-card {
+      background: rgba(20, 16, 16, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      max-width: 380px;
+      pointer-events: auto;
     }
-    .nav-actions { display: flex; gap: 10px; align-items: center; }
-    .nav-btn {
-      text-decoration: none; font-size: 12px; font-weight: 700;
-      padding: 8px 14px; border-radius: 10px; cursor: pointer;
-      transition: all 0.2s ease; border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.05); color: var(--gold-light);
+    .info-card h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.15rem;
+      color: #f4a598;
     }
-    .nav-btn:hover { border-color: var(--gold-primary); color: #fff; }
-    .nav-btn.primary {
-      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
-      border: none; color: #fff;
-      box-shadow: 0 4px 16px rgba(193, 18, 31, 0.4);
+    .info-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #d6d0cf;
     }
-
-    /* Main Container */
-    .container {
-      max-width: 1120px; margin: 0 auto; padding: 36px 20px 64px;
+    .controls-bar {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(20, 16, 16, 0.82);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      width: max-content;
+      max-width: 94vw;
     }
-
-    /* Hero Section */
-    .hero {
-      text-align: center; padding: 28px 16px 36px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
-      margin-bottom: 32px;
+    .btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
     }
-    .hero-kicker {
-      display: inline-block; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.16em; text-transform: uppercase;
-      color: var(--gold-primary); margin-bottom: 10px;
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
-    .hero-title {
-      font-family: var(--font-display);
-      font-size: clamp(26px, 5vw, 44px);
-      font-weight: 800; line-height: 1.18;
-      color: #fff; margin-bottom: 14px;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    .btn-ar {
+      background: #b83227;
+      border-color: #d44236;
+      font-weight: 600;
     }
-    .hero-sub {
-      max-width: 680px; margin: 0 auto 24px;
-      font-size: 14.5px; color: var(--text-muted);
-    }
-    .hero-cta-row {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
-    }
-    .cta-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 13px 22px; border-radius: 12px;
-      font-size: 13.5px; font-weight: 700; text-decoration: none;
-      cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .cta-btn:hover { transform: translateY(-2px); }
-    .cta-crimson {
-      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
-      color: #fff; box-shadow: 0 8px 24px rgba(193, 18, 31, 0.45);
-    }
-    .cta-gold {
-      background: linear-gradient(135deg, #f2ce6b, #c29329);
-      color: #1a1103; box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35);
-    }
-    .cta-glass {
-      background: var(--bg-card); color: var(--gold-light);
-      border: 1px solid var(--glass-border);
-    }
-
-    /* Metrics Strip */
-    .metrics-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px; margin-bottom: 36px;
-    }
-    .metric-box {
-      background: var(--bg-card); border: 1px solid var(--glass-border);
-      border-radius: 14px; padding: 16px; text-align: center;
-    }
-    .metric-val {
-      font-family: var(--font-display); font-size: 22px; font-weight: 800;
-      color: var(--gold-primary);
-    }
-    .metric-lbl {
-      font-size: 11.5px; color: var(--text-muted); margin-top: 2px;
-    }
-
-    /* Section Headings */
-    .section-header {
-      display: flex; justify-content: space-between; align-items: flex-end;
-      margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
-    }
-    .section-title {
-      font-family: var(--font-display); font-size: 19px; font-weight: 700;
-      color: var(--gold-light); letter-spacing: 0.03em;
-    }
-    .section-hint { font-size: 12px; color: var(--text-muted); }
-
-    /* Experience Mode Cards */
-    .grid-4 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px; margin-bottom: 38px;
-    }
-    .mode-card {
-      background: var(--bg-card); border: 1px solid var(--glass-border);
-      border-radius: 16px; padding: 20px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      text-decoration: none; color: inherit; cursor: pointer;
-      transition: all 0.22s ease;
-    }
-    .mode-card:hover {
-      border-color: var(--gold-primary);
-      transform: translateY(-3px);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
-    }
-    .card-num {
-      display: inline-block; font-size: 10.5px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--gold-primary); margin-bottom: 8px;
-    }
-    .card-title {
-      font-family: var(--font-display); font-size: 16px; font-weight: 700;
-      color: #fff; margin-bottom: 8px;
-    }
-    .card-desc {
-      font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px;
-    }
-    .card-link {
-      font-size: 12px; font-weight: 700; color: var(--gold-light);
-    }
-
-    /* 3-Era Comparison Strip */
-    .grid-3 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px; margin-bottom: 38px;
-    }
-    .era-card {
-      background: var(--bg-card); border: 1px solid var(--glass-border);
-      border-radius: 16px; padding: 18px; text-decoration: none; color: inherit;
-      transition: all 0.22s ease;
-    }
-    .era-card:hover { border-color: var(--gold-primary); transform: translateY(-2px); }
-    .era-swatch {
-      height: 8px; border-radius: 999px; margin-bottom: 12px;
-    }
-
-    /* Hotspot Quick-Jump Cards */
-    .pin-chip {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 50%;
-      background: var(--crimson-bright); color: #fff;
-      font-size: 11px; font-weight: 800; margin-right: 8px;
-    }
-
-    /* Footer */
-    .footer {
-      text-align: center; padding-top: 24px;
-      border-top: 1px solid rgba(212, 175, 55, 0.16);
-      font-size: 12px; color: var(--text-muted);
+    .btn-ar:hover {
+      background: #d43d31;
     }
   </style>
 </head>
 <body>
-
-  <!-- Top Navigation Bar -->
-  <header class="navbar">
-    <div class="nav-brand">
-      <span>🏛️ THE STADTHUYS XR</span>
-      <span class="nav-badge">Melaka • 1650</span>
+  <div class="top-bar">
+    <div class="info-card">
+      <h1>Dutch Square Melaka XR</h1>
+      <p>Interactive 3D architectural reconstruction of <strong>The Stadthuys (1650)</strong>, <strong>Tan Beng Swee Clock Tower (1886)</strong>, and <strong>Christ Church Melaka (1753)</strong>.</p>
     </div>
-    <div class="nav-actions">
-      <a href="./ar.html?mode=quiz" class="nav-btn">🏆 Heritage Challenge</a>
-      <a href="./ar.html" class="nav-btn primary">Launch 3D / AR →</a>
-    </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="hero-kicker">UNESCO World Heritage Interactive Reconstruction</div>
-      <h1 class="hero-title">THE STADTHUYS MELAKA</h1>
-      <p class="hero-sub">
-        Explore Southeast Asia’s oldest surviving Dutch colonial building through an interactive 3D architectural model, cutaway interior rooms, live WebAR camera tracking, and a curated historical challenge.
-      </p>
-      <div class="hero-cta-row">
-        <a href="./ar.html" class="cta-btn cta-crimson">🏛️ Enter 3D Exterior</a>
-        <a href="./ar.html?mode=inside" class="cta-btn cta-gold">🚪 Cutaway Inside View</a>
-        <a href="./ar.html?mode=scan" class="cta-btn cta-glass">📷 Scan Landmark in AR</a>
-      </div>
-    </section>
+  <model-viewer
+    id="viewer"
+    src="./The%20Stadthuys%20.glb"
+    alt="The Stadthuys, Tan Beng Swee Clock Tower, and Christ Church Melaka"
+    camera-controls
+    auto-rotate
+    auto-rotate-delay="3500"
+    shadow-intensity="1.2"
+    exposure="1.15"
+    environment-image="neutral"
+    camera-orbit="-32deg 74deg 58m"
+    camera-target="-6m 3m -6m"
+    min-camera-orbit="auto auto 3m"
+    max-camera-orbit="auto auto 130m">
+  </model-viewer>
 
-    <!-- Key Historical Metrics -->
-    <section class="metrics-strip">
-      <div class="metric-box">
-        <div class="metric-val">1650</div>
-        <div class="metric-lbl">Dutch VOC Construction</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-val">3 Eras</div>
-        <div class="metric-lbl">Dutch • British • Present Red</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-val">4 Rooms</div>
-        <div class="metric-lbl">Interactive Interior Cutaways</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-val">2008</div>
-        <div class="metric-lbl">UNESCO World Heritage Site</div>
-      </div>
-    </section>
+  <div class="controls-bar">
+    <button class="btn" onclick="setView('-32deg 74deg 58m', '-6m 3m -6m')">Dutch Square Overview</button>
+    <button class="btn" onclick="setView('0deg 78deg 28m', '0m 4m 0m')">The Stadthuys</button>
+    <button class="btn" onclick="setView('-20deg 75deg 22m', '-8.5m 6m -18.5m')">Clock Tower</button>
+    <button class="btn" onclick="setView('15deg 78deg 26m', '-21.5m 5m -2.5m')">Christ Church 1753</button>
+    <button class="btn" onclick="toggleRotate()">Auto-Rotate</button>
+    <a class="btn btn-ar" href="./ar.html">Launch AR &rarr;</a>
+  </div>
 
-    <!-- Experience Modes -->
-    <div class="section-header">
-      <h2 class="section-title">1. Interactive Exhibition Modes</h2>
-      <span class="section-hint">Select any mode to open directly in the XR viewer</span>
-    </div>
-    <section class="grid-4">
-      <a href="./ar.html" class="mode-card">
-        <div>
-          <span class="card-num">Mode 01</span>
-          <h3 class="card-title">3D Exterior Studio</h3>
-          <p class="card-desc">Rotate, zoom, and inspect the full architectural reconstruction with studio lighting and audio narration.</p>
-        </div>
-        <span class="card-link">Open 3D Exterior →</span>
-      </a>
-
-      <a href="./ar.html?mode=inside" class="mode-card">
-        <div>
-          <span class="card-num">Mode 02</span>
-          <h3 class="card-title">Inside Building Cutaway</h3>
-          <p class="card-desc">Toggle translucent outer masonry walls to reveal the timber beams, staircase foyer, and inner galleries.</p>
-        </div>
-        <span class="card-link">Explore Inside View →</span>
-      </a>
-
-      <a href="./ar.html?mode=scan" class="mode-card">
-        <div>
-          <span class="card-num">Mode 03</span>
-          <h3 class="card-title">Live WebAR Scanner</h3>
-          <p class="card-desc">Point your camera at The Stadthuys facade or printed target to lock the 3D overlay onto the real landmark.</p>
-        </div>
-        <span class="card-link">Launch Camera AR →</span>
-      </a>
-
-      <a href="./ar.html?mode=quiz" class="mode-card">
-        <div>
-          <span class="card-num">Mode 04</span>
-          <h3 class="card-title">Historical Knowledge Quiz</h3>
-          <p class="card-desc">Test your knowledge across 5 curated questions on Dutch, British, and PERZIM conservation history.</p>
-        </div>
-        <span class="card-link">Start 500-Pt Challenge →</span>
-      </a>
-    </section>
-
-    <!-- 3-Era Facade Comparison -->
-    <div class="section-header">
-      <h2 class="section-title">2. Three Centuries of Facade Evolution</h2>
-      <span class="section-hint">Click an era to load its historical surface finish in 3D</span>
-    </div>
-    <section class="grid-3">
-      <a href="./ar.html?era=1650" class="era-card">
-        <div class="era-swatch" style="background: #858078;"></div>
-        <span class="card-num">1650 • Dutch Colonial Era</span>
-        <h3 class="card-title">White Lime-Plaster Finish</h3>
-        <p class="card-desc">Originally built as the Dutch Governor’s residence with white lime-plastered masonry walls.</p>
-      </a>
-
-      <a href="./ar.html?era=1820" class="era-card">
-        <div class="era-swatch" style="background: #c2754d;"></div>
-        <span class="card-num">1820s • British Colonial Era</span>
-        <h3 class="card-title">Ochre & Red Laterite Tint</h3>
-        <p class="card-desc">Repainted after the 1824 Anglo-Dutch Treaty when converted into administrative offices and the Malacca Free School.</p>
-      </a>
-
-      <a href="./ar.html?era=present" class="era-card">
-        <div class="era-swatch" style="background: #c1121f;"></div>
-        <span class="card-num">Present Day • UNESCO Heritage</span>
-        <h3 class="card-title">Iconic Melaka Crimson Red</h3>
-        <p class="card-desc">Preserved by PERZIM as the Museum of History and Ethnography in Melaka’s Red Square.</p>
-      </a>
-    </section>
-
-    <!-- 4 Architectural Hotspot Quick-Jumps -->
-    <div class="section-header">
-      <h2 class="section-title">3. Architectural Room Hotspots</h2>
-      <span class="section-hint">Jump straight into any of the 4 interior zones</span>
-    </div>
-    <section class="grid-4">
-      <a href="./ar.html?pin=0" class="mode-card">
-        <div>
-          <h3 class="card-title"><span class="pin-chip">1</span>Left Wing</h3>
-          <p class="card-desc">Dutch Governor’s Council Chamber with thick lime-plastered brick walls.</p>
-        </div>
-        <span class="card-link">Inspect Room 01 →</span>
-      </a>
-
-      <a href="./ar.html?pin=1" class="mode-card">
-        <div>
-          <h3 class="card-title"><span class="pin-chip">2</span>Entrance Hall</h3>
-          <p class="card-desc">Grand Ceremonial Staircase & central reception gallery.</p>
-        </div>
-        <span class="card-link">Inspect Room 02 →</span>
-      </a>
-
-      <a href="./ar.html?pin=2" class="mode-card">
-        <div>
-          <h3 class="card-title"><span class="pin-chip">3</span>East Gallery</h3>
-          <p class="card-desc">Teakwood louvered shutters and tropical cross-ventilated rooms.</p>
-        </div>
-        <span class="card-link">Inspect Room 03 →</span>
-      </a>
-
-      <a href="./ar.html?pin=3" class="mode-card">
-        <div>
-          <h3 class="card-title"><span class="pin-chip">4</span>Upper Hall</h3>
-          <p class="card-desc">Heavy tropical hardwood joists and steep clay-tile roof structure.</p>
-        </div>
-        <span class="card-link">Inspect Room 04 →</span>
-      </a>
-    </section>
-
-    <footer class="footer">
-      The Stadthuys XR • Interactive Heritage Reconstruction • Melaka, Malaysia
-    </footer>
-  </main>
-
+  <script>
+    const viewer = document.getElementById('viewer');
+    function setView(orbit, target) {
+      viewer.autoRotate = false;
+      viewer.cameraOrbit = orbit;
+      viewer.cameraTarget = target;
+    }
+    function toggleRotate() {
+      viewer.autoRotate = !viewer.autoRotate;
+    }
+  </script>
 </body>
 </html>
