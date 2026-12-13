@@ -144,6 +144,19 @@
       background: radial-gradient(circle at 50% 42%, #1b2436 0%, #0b0f19 58%, #05070c 100%);
       --poster-color: transparent;
       touch-action: none;
+      transition: filter 0.35s ease, background 0.35s ease;
+    }
+    model-viewer.era-1650 {
+      filter: brightness(1.18) contrast(0.95) saturate(0.45) sepia(0.15);
+      background: radial-gradient(circle at 50% 42%, #2c313d 0%, #11151f 58%, #07090e 100%);
+    }
+    model-viewer.era-1820 {
+      filter: brightness(1.06) contrast(1.02) saturate(0.75) sepia(0.32);
+      background: radial-gradient(circle at 50% 42%, #2e261d 0%, #14110c 58%, #080705 100%);
+    }
+    model-viewer.era-present {
+      filter: brightness(1.05) contrast(1.05) saturate(1.15) sepia(0);
+      background: radial-gradient(circle at 50% 42%, #2b1819 0%, #120b0d 58%, #060405 100%);
     }
     model-viewer.ar-camera-active { background: transparent !important; }
 
@@ -573,6 +586,7 @@
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
+      class="era-present"
       src="./stadthuys.glb"
       ar
       ar-modes="webxr scene-viewer quick-look"
@@ -730,21 +744,31 @@
         badge: '1650 • Early Dutch Era (White Lime Plaster)',
         title: 'White Lime-Plastered Dutch Residence',
         desc: 'Built starting in 1650 with a white lime-plastered finish before the buildings were repainted red in 1911. Tap "2. Inside View" or pins 1–4 to inspect inside.',
-        tint: [1.6, 1.55, 1.45, 1.0]
+        tint: [1.6, 1.55, 1.45, 1.0],
+        cssClass: 'era-1650'
       },
       '1820': {
         badge: '1820s • British Administration Era',
         title: 'Pre-1911 British Colonial Period',
         desc: 'During British administration (before the 1911 red repainting), the complex housed government offices and the Malacca Free School. Tap "2. Inside View" or pins 1–4 to inspect inside.',
-        tint: [1.3, 1.15, 0.95, 1.0]
+        tint: [1.3, 1.15, 0.95, 1.0],
+        cssClass: 'era-1820'
       },
       'present': {
         badge: '1911–Present • Red Square Heritage',
         title: 'The Stadthuys & Dutch Square (Red Finish Since 1911)',
         desc: 'Painted red in 1911 alongside Christ Church and preserved today under PERZIM. Tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz".',
-        tint: null
+        tint: null,
+        cssClass: 'era-present'
       }
     };
+
+    function applyEraVisualClass() {
+      if (!mv) return;
+      mv.classList.remove('era-1650', 'era-1820', 'era-present');
+      const cls = ERA_DATA[currentEra]?.cssClass;
+      if (cls) mv.classList.add(cls);
+    }
 
     function captureOriginalMaterials() {
       originalMaterials.clear();
@@ -758,12 +782,6 @@
           alphaMode: mat.alphaMode || 'OPAQUE'
         });
       });
-      console.log('Captured materials:', mv.model.materials.map((m, i) => ({
-        index: i,
-        name: m.name,
-        hasBaseColorTex: Boolean(m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture && m.pbrMetallicRoughness.baseColorTexture.texture),
-        color: originalMaterials.get(i)?.color
-      })));
       return originalMaterials.size > 0;
     }
 
@@ -823,6 +841,7 @@
     }
 
     function updateModelMaterials() {
+      applyEraVisualClass();
       if (!mv || !mv.model || !mv.model.materials) return;
       if (originalMaterials.size === 0) {
         captureOriginalMaterials();
