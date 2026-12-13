@@ -575,7 +575,7 @@
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
-      src="./stadthuys.glb"
+      src="./The%20Stadthuys%20.glb"
       ar
       ar-modes="webxr scene-viewer quick-look"
       ar-scale="auto"
@@ -591,9 +591,9 @@
       environment-image="neutral"
       shadow-intensity="1.25"
       shadow-softness="0.85"
-      exposure="0.85"
-      camera-orbit="0deg 75deg auto"
-      alt="3D Architectural Reconstruction of The Stadthuys Melaka">
+      exposure="1.05"
+      camera-orbit="-25deg 72deg auto"
+      alt="3D Architectural Reconstruction of The Stadthuys & Dutch Square Melaka">
 
       <!-- Pin 1: Left Wing -->
       <button class="hotspot-pin" id="hs-facade" slot="hotspot-facade"
@@ -732,7 +732,7 @@
         badge: '1650 • Dutch Colonial Era',
         title: 'White Lime-Plaster & Stone Residence',
         desc: 'Built in 1650 as the Dutch Governor’s residence with white lime-plastered walls. Tap "2. Inside View" or pins 1–4 to inspect inside.',
-        tint: [0.52, 0.50, 0.47, 1.0]
+        tint: [0.85, 0.82, 0.76, 1.0]
       },
       '1820': {
         badge: '1820s • British Colonial Period',
@@ -812,10 +812,31 @@
         if (!saved) return;
 
         const name = (mat.name || '').toLowerCase();
-        const isInteriorPart = name.includes('floor') || name.includes('stair') || name.includes('wood') || name.includes('furniture') || name.includes('interior') || name.includes('beam');
-        const isOuterShell = !isInteriorPart;
+        // Match the new Blender script's material names accurately
+        const isInteriorOrProp =
+          name.includes('floor') ||
+          name.includes('stair') ||
+          name.includes('wood') ||
+          name.includes('timber') ||
+          name.includes('furniture') ||
+          name.includes('interior') ||
+          name.includes('beam') ||
+          name.includes('ground') ||
+          name.includes('paving') ||
+          name.includes('grass') ||
+          name.includes('foliage') ||
+          name.includes('gold');
 
-        let baseColor = eraTint && isOuterShell ? [...eraTint] : [...saved.color];
+        const isPaintableWall =
+          name.includes('red') ||
+          name.includes('plaster') ||
+          name.includes('wall') ||
+          name.includes('stucco') ||
+          name.includes('facade');
+
+        const isOuterShell = !isInteriorOrProp;
+
+        let baseColor = (eraTint && isPaintableWall) ? [...eraTint] : [...saved.color];
 
         if (isInsideBuilding && isWallCutaway && isOuterShell) {
           mat.setAlphaMode('BLEND');
@@ -884,7 +905,7 @@
       exitInteriorView();
       if (mv) {
         mv.cameraTarget = 'auto auto auto';
-        mv.cameraOrbit = '0deg 75deg auto';
+        mv.cameraOrbit = '-25deg 72deg auto';
         syncModelViewerFraming();
       }
     }
@@ -898,25 +919,25 @@
         {
           id: 'hs-facade',
           name: 'hotspot-facade',
-          pos: `${(center.x - dim.x * 0.36).toFixed(3)}m ${(center.y + dim.y * 0.06).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
+          pos: `${(center.x - dim.x * 0.25).toFixed(3)}m ${(center.y + dim.y * 0.05).toFixed(3)}m ${(center.z + dim.z * 0.20).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
         {
           id: 'hs-staircase',
           name: 'hotspot-staircase',
-          pos: `${(center.x + dim.x * 0.02).toFixed(3)}m ${(center.y - dim.y * 0.22).toFixed(3)}m ${(center.z + dim.z * 0.42).toFixed(3)}m`,
+          pos: `${(center.x + dim.x * 0.05).toFixed(3)}m ${(center.y - dim.y * 0.15).toFixed(3)}m ${(center.z + dim.z * 0.25).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
         {
           id: 'hs-windows',
           name: 'hotspot-windows',
-          pos: `${(center.x + dim.x * 0.38).toFixed(3)}m ${(center.y + dim.y * 0.12).toFixed(3)}m ${(center.z + dim.z * 0.35).toFixed(3)}m`,
+          pos: `${(center.x + dim.x * 0.25).toFixed(3)}m ${(center.y + dim.y * 0.08).toFixed(3)}m ${(center.z + dim.z * 0.20).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
         {
           id: 'hs-roof',
           name: 'hotspot-roof',
-          pos: `${(center.x + dim.x * 0.18).toFixed(3)}m ${(center.y + dim.y * 0.48).toFixed(3)}m ${center.z.toFixed(3)}m`,
+          pos: `${(center.x + dim.x * 0.12).toFixed(3)}m ${(center.y + dim.y * 0.35).toFixed(3)}m ${center.z.toFixed(3)}m`,
           normal: '0m 1m 0m'
         }
       ];
@@ -969,7 +990,7 @@
         mv.setAttribute('field-of-view', '42deg');
         mv.style.height = '76vh';
       } else {
-        mv.setAttribute('field-of-view', '28deg');
+        mv.setAttribute('field-of-view', '30deg');
         mv.style.height = '100vh';
       }
       mv.updateFraming && mv.updateFraming();
