@@ -573,6 +573,7 @@
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
+      src="./stadthuys.glb"
       ar
       ar-modes="webxr scene-viewer quick-look"
       ar-scale="auto"
@@ -696,26 +697,6 @@
     const canvas = document.getElementById('colorCanvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const originalMaterials = new Map();
-
-    // Auto-detect exact .glb filename on GitHub Pages (handles spaces automatically)
-    (async function resolveModelFile() {
-      const candidates = [
-        './stadthuys%20.glb',
-        './stadthuys.glb',
-        './The%20Stadthuys%20.glb',
-        './The%20Stadthuys.glb'
-      ];
-      for (const url of candidates) {
-        try {
-          const res = await fetch(url, { method: 'HEAD' });
-          if (res.ok) {
-            mv.src = url;
-            return;
-          }
-        } catch (e) {}
-      }
-      mv.src = './stadthuys%20.glb';
-    })();
 
     const HOTSPOTS = [
       {
@@ -1265,14 +1246,14 @@
     const QUIZ_QUESTIONS = [
       {
         q: '1. DURING WHICH PERIOD WAS THE STADTHUYS ORIGINALLY BUILT?',
-        hint: 'Curator Clue: The word "Stadthuys" means "City Hall" in old 17th-century Dutch.',
+        hint: 'Curator Clue: The word "Stadthuys" means "City Hall" or state building in Dutch.',
         options: [
           { icon: '🕰️', seal: 'UK', label: 'A. British Colonial Period' },
           { icon: '⛵', seal: 'VOC', label: 'B. Dutch Colonial Period' },
           { icon: '🏛️', seal: 'MOD', label: 'C. Modern Period' }
         ],
         answer: 1,
-        explanation: 'The Stadthuys was originally built in 1650 during the Dutch colonial period as the official residence of the Dutch Governor.'
+        explanation: 'The Stadthuys was built starting in 1650 during the Dutch colonial period as the official residence of the Dutch Governor and Deputy Governor.'
       },
       {
         q: '2. WHAT WAS THE ORIGINAL EXTERIOR FACADE FINISH OF THE STADTHUYS IN 1650?',
@@ -1286,15 +1267,15 @@
         explanation: 'In 1650, The Stadthuys featured a white lime-plastered appearance before later colonial repainting.'
       },
       {
-        q: '3. HOW WAS THE STADTHUYS REPURPOSED DURING THE BRITISH COLONIAL PERIOD AFTER 1824?',
-        hint: 'Curator Clue: After the Anglo-Dutch Treaty of 1824, it housed government offices and Malacca’s famous Free School.',
+        q: '3. HOW WAS THE STADTHUYS REPURPOSED DURING THE BRITISH COLONIAL PERIOD?',
+        hint: 'Curator Clue: During British rule, it housed government offices and hosted the Malacca Free School.',
         options: [
           { icon: '⚓', seal: 'SEA', label: 'A. A maritime lighthouse and naval dock' },
-          { icon: '📜', seal: '1824', label: 'B. Administrative offices and the Malacca Free School' },
+          { icon: '📜', seal: '1826', label: 'B. Administrative offices and the Malacca Free School' },
           { icon: '👑', seal: 'RYL', label: 'C. A royal palace for visiting monarchs' }
         ],
         answer: 1,
-        explanation: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School.'
+        explanation: 'Under British administration, the building served for government offices and hosted the Malacca Free School (opened December 7, 1826).'
       },
       {
         q: '4. WHICH ARCHITECTURAL FEATURE VENTILATES THE EAST GALLERY CORRIDORS NATURALLY?',
@@ -1309,14 +1290,14 @@
       },
       {
         q: '5. WHICH ORGANIZATION CURRENTLY PRESERVES THE STADTHUYS AS A HERITAGE MUSEUM?',
-        hint: 'Curator Clue: This Melaka state museum corporation manages the Museum of History and Ethnography.',
+        hint: 'Curator Clue: This Melaka state museum corporation manages the History and Ethnography Museum.',
         options: [
           { icon: '🏛️', seal: 'MLK', label: 'A. Melaka Museum Corporation (PERZIM)' },
           { icon: '⛵', seal: 'VOC', label: 'B. Dutch East India Company (VOC)' },
           { icon: '🛡️', seal: 'STR', label: 'C. British Straits Settlements Board' }
         ],
         answer: 0,
-        explanation: 'The Stadthuys is preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone.'
+        explanation: 'The Stadthuys is preserved under PERZIM as part of Melaka’s UNESCO World Heritage zone.'
       }
     ];
 
