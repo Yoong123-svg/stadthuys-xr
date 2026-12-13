@@ -296,9 +296,7 @@
       box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
     }
 
-    /* =====================================================================
-       HERITAGE CHALLENGE QUIZ MODAL (Architectural Crest & Stepped Nodes)
-       ===================================================================== */
+    /* HERITAGE CHALLENGE QUIZ MODAL */
     .quiz-modal-backdrop {
       position: fixed; inset: 0; z-index: 1200;
       background: rgba(4, 6, 12, 0.88); backdrop-filter: blur(14px);
@@ -575,7 +573,6 @@
   <div class="view-panel" id="viewerPanel">
     <model-viewer
       id="stadthuysMV"
-      src="./stadthuys.glb"
       ar
       ar-modes="webxr scene-viewer quick-look"
       ar-scale="auto"
@@ -700,6 +697,26 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const originalMaterials = new Map();
 
+    // Auto-detect exact .glb filename on GitHub Pages (handles spaces automatically)
+    (async function resolveModelFile() {
+      const candidates = [
+        './stadthuys%20.glb',
+        './stadthuys.glb',
+        './The%20Stadthuys%20.glb',
+        './The%20Stadthuys.glb'
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { method: 'HEAD' });
+          if (res.ok) {
+            mv.src = url;
+            return;
+          }
+        } catch (e) {}
+      }
+      mv.src = './stadthuys%20.glb';
+    })();
+
     const HOTSPOTS = [
       {
         key: 'facade',
@@ -812,7 +829,6 @@
         if (!saved) return;
 
         const name = (mat.name || '').toLowerCase();
-        // Match the new Blender script's material names accurately
         const isInteriorOrProp =
           name.includes('floor') ||
           name.includes('stair') ||
