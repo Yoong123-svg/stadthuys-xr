@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Stadthuys XR — 3D Exterior & Interior Explorer</title>
+  <title>The Stadthuys XR — 3D Exterior, Inside View & WebAR</title>
 
   <!-- Editorial Heritage Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +24,7 @@
       --gold-light: #f3e5ab;
       --crimson-accent: #9e2a2b;
       --crimson-bright: #c1121f;
+      --emerald-accent: #10b981;
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
       --font-display: 'Cinzel', Georgia, serif;
@@ -83,18 +84,19 @@
       border-color: var(--gold-primary); color: var(--gold-primary);
     }
 
-    /* Center Mode Switcher */
+    /* Center Multi-Level Mode Switcher */
     .hud-top {
       position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
-      z-index: 999; display: flex; gap: 4px; align-items: center;
+      z-index: 999; display: flex; gap: 3px; align-items: center;
       background: var(--glass-panel); backdrop-filter: blur(16px);
       padding: 4px; border-radius: 999px;
       border: 1px solid var(--glass-border);
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      max-width: 96vw; overflow-x: auto;
     }
     .mode-btn {
-      border: none; padding: 7px 14px; border-radius: 999px; white-space: nowrap;
-      font-family: var(--font-sans); font-size: 11.5px; font-weight: 600;
+      border: none; padding: 7px 11px; border-radius: 999px; white-space: nowrap;
+      font-family: var(--font-sans); font-size: 11px; font-weight: 600;
       letter-spacing: 0.02em; cursor: pointer;
       background: transparent; color: var(--text-muted); transition: all 0.25s ease;
     }
@@ -107,8 +109,13 @@
       color: #080b12; font-weight: 700;
       box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
     }
+    .mode-btn.quiz-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #051b11; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
 
-    /* Interior Status Banner */
+    /* Active Interior Cutaway Control Pill */
     .interior-banner {
       position: fixed; top: 102px; left: 50%; transform: translateX(-50%);
       z-index: 998; display: none; align-items: center; gap: 8px;
@@ -282,6 +289,104 @@
       color: #080b12; font-weight: 700;
       box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
     }
+
+    /* Level 3 Interactive Historical Quiz Modal (Change ID C4) */
+    .quiz-modal-backdrop {
+      position: fixed; inset: 0; z-index: 1200;
+      background: rgba(4, 6, 12, 0.86); backdrop-filter: blur(14px);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; touch-action: auto;
+    }
+    .quiz-modal-backdrop.open { display: flex; }
+    .quiz-modal {
+      width: 100%; max-width: 480px;
+      background: #0d1322; border: 1px solid var(--gold-primary);
+      border-radius: 20px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      animation: modalPop 0.24s ease;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .quiz-level-tag {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .quiz-close-btn {
+      background: rgba(255, 255, 255, 0.08); border: none; color: #fff;
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      font-size: 15px; display: flex; align-items: center; justify-content: center;
+    }
+    .quiz-close-btn:hover { background: var(--crimson-bright); }
+    .quiz-progress-row {
+      display: flex; justify-content: space-between; font-size: 12px;
+      color: var(--text-muted); margin-bottom: 8px; font-weight: 600;
+    }
+    .quiz-question {
+      font-family: var(--font-display); font-size: 16px; font-weight: 700;
+      color: #fff; line-height: 1.4; margin-bottom: 14px;
+    }
+    .quiz-options {
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+    }
+    .quiz-opt-btn {
+      width: 100%; text-align: left; padding: 11px 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px; color: var(--text-main);
+      font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--gold-primary);
+      background: rgba(212, 175, 55, 0.12);
+    }
+    .quiz-opt-btn.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981; color: #a7f3d0; font-weight: 700;
+    }
+    .quiz-opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444; color: #fecaca;
+    }
+    .quiz-feedback {
+      display: none; padding: 11px 13px; border-radius: 12px;
+      font-size: 12px; line-height: 1.5; margin-bottom: 12px;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+    }
+    .quiz-feedback.bad {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fee2e2;
+    }
+    .quiz-footer {
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .quiz-action-btn {
+      background: linear-gradient(135deg, var(--gold-primary), #b68d21);
+      color: #080b12; border: none; font-weight: 700; font-size: 12.5px;
+      padding: 9px 16px; border-radius: 10px; cursor: pointer;
+    }
+    .quiz-secondary-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-main); font-weight: 600; font-size: 12.5px;
+      padding: 9px 14px; border-radius: 10px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -291,7 +396,7 @@
 
   <!-- Return to Main Menu Homepage (index.html) -->
   <header class="brand-header">
-    <a href="./index.html" class="menu-return-btn" onclick="stopSpeech()">⌂ Menu</a>
+    <a href="./index.html" id="menuReturnLink" class="menu-return-btn" onclick="stopSpeech()">⌂ Menu</a>
   </header>
 
   <!-- Top-Right Utility Controls -->
@@ -300,16 +405,17 @@
     <button class="icon-btn" id="toggleHudBtn" title="Hide/Show Info Panels" onclick="toggleCleanUI()">👁</button>
   </div>
 
-  <!-- Mode Switcher -->
+  <!-- Multi-Level Mode Switcher (Level 1: Explore, Level 2: Discover, Level 3: Participate) -->
   <nav class="hud-top">
     <button id="btn3D" class="mode-btn active" onclick="switchMode('3d')">1. 3D Exterior</button>
     <button id="btnInterior" class="mode-btn" onclick="enterInteriorHall()">2. Inside View</button>
     <button id="btnScan" class="mode-btn" onclick="switchMode('scan')">3. Scan AR</button>
+    <button id="btnQuiz" class="mode-btn" onclick="openHistoricalQuiz()">4. Quiz</button>
   </nav>
 
   <!-- Active Interior Cutaway Control Pill -->
   <div class="interior-banner" id="interiorBanner">
-    <span>🏛️ Inside Building View</span>
+    <span>🏛️ Level 2 • Inside View</span>
     <button class="banner-pill-btn" id="cutawayToggleBtn" onclick="toggleWallCutaway()">Walls: Cutaway ON</button>
     <button class="banner-pill-btn" onclick="exitInteriorView()">↩ Outside</button>
   </div>
@@ -387,7 +493,7 @@
   <!-- Museum Curator Information Card -->
   <section class="info-card" id="infoCard">
     <div class="info-header">
-      <div class="info-badge" id="eraBadge">Present Day • UNESCO Heritage</div>
+      <div class="info-badge" id="eraBadge">Level 1 • Present Day UNESCO Heritage</div>
       <div class="card-controls">
         <button class="mini-ctrl-btn" id="audioGuideBtn" onclick="toggleAudioGuide()">🔊 Audio</button>
         <button class="mini-ctrl-btn" title="Previous Room" onclick="stepHotspot(-1)">‹</button>
@@ -397,7 +503,7 @@
     </div>
     <h2 class="info-title" id="eraTitle">The Stadthuys (Melaka Heritage Museum)</h2>
     <p class="info-desc" id="eraDesc">
-      Tap "2. Inside View" or pins 1–4 to reveal the building's interior rooms through cutaway walls—pinch or scroll manually whenever you want to zoom closer.
+      Explore the 3D exterior, tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz" to test your knowledge of The Stadthuys.
     </p>
   </section>
 
@@ -407,6 +513,17 @@
     <button class="era-btn" onclick="setEra('1820', this)">1820 British</button>
     <button class="era-btn active" onclick="setEra('present', this)">Present Red</button>
   </footer>
+
+  <!-- Level 3: Interactive Historical Quiz Modal (Change ID C4) -->
+  <div class="quiz-modal-backdrop" id="quizModalBackdrop" onclick="if(event.target===this) closeHistoricalQuiz()">
+    <div class="quiz-modal">
+      <div class="quiz-header">
+        <span class="quiz-level-tag">Level 3 • Historical Knowledge Quiz</span>
+        <button class="quiz-close-btn" onclick="closeHistoricalQuiz()" title="Close Quiz">✕</button>
+      </div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
 
   <script>
     let activeStream = null;
@@ -430,25 +547,25 @@
     const HOTSPOTS = [
       {
         key: 'facade',
-        badge: 'Room 01 / 04 • Inside Left Wing',
+        badge: 'Level 2 • Room 01 / 04 • Left Wing',
         title: 'Dutch Governor’s Council Chamber',
         desc: 'West Wing interior: thick lime-plastered brick walls insulate the council hall where Dutch VOC officials held administrative assemblies in the 17th century.'
       },
       {
         key: 'staircase',
-        badge: 'Room 02 / 04 • Inside Central Foyer',
+        badge: 'Level 2 • Room 02 / 04 • Central Foyer',
         title: 'Grand Ceremonial Staircase & Reception Hall',
         desc: 'Main entrance interior: heavy timber beams and wide hardwood floorboards connect the twin exterior staircase to the central reception gallery.'
       },
       {
         key: 'windows',
-        badge: 'Room 03 / 04 • Inside East Wing',
+        badge: 'Level 2 • Room 03 / 04 • East Wing',
         title: 'Louvered Gallery & Ethnography Rooms',
         desc: 'East Wing interior: tall teakwood louvered shutters filter tropical daylight across the inner corridors while drawing cool sea breezes through the rooms.'
       },
       {
         key: 'roof',
-        badge: 'Room 04 / 04 • Inside Upper Level',
+        badge: 'Level 2 • Room 04 / 04 • Upper Level',
         title: 'Upper Timber Hall & Clay-Tile Roof Structure',
         desc: 'Upper level interior: supported by massive tropical hardwood joists and steep pitched rafters built to withstand Malacca’s monsoon storms.'
       }
@@ -456,21 +573,21 @@
 
     const ERA_DATA = {
       '1650': {
-        badge: '1650 • Dutch Colonial Era',
-        title: 'Weathered Lime-Plaster & Stone Residence',
-        desc: 'Built in 1650 as the Dutch Governor’s residence. Tap "2. Inside View" or pins 1–4 to inspect the interior layout through cutaway walls.',
+        badge: 'Level 1 • 1650 Dutch Colonial Era',
+        title: 'White Lime-Plaster & Stone Residence',
+        desc: 'Built in 1650 as the Dutch Governor’s residence with white lime-plastered walls. Tap "2. Inside View" or pins 1–4 to inspect inside.',
         tint: [0.52, 0.50, 0.47, 1.0]
       },
       '1820': {
-        badge: '1820s • British Colonial Transition',
+        badge: 'Level 1 • 1820s British Colonial Period',
         title: 'Ochre & Red Laterite Repainting',
         desc: 'Converted into British administrative offices and the Malacca Free School after 1824. Tap "2. Inside View" or pins 1–4 to inspect inside.',
         tint: [0.76, 0.46, 0.30, 1.0]
       },
       'present': {
-        badge: 'Present Day • UNESCO Heritage',
+        badge: 'Level 1 • Present Day UNESCO Heritage',
         title: 'The Stadthuys (Melaka Heritage Museum)',
-        desc: 'Tap "2. Inside View" or pins 1–4 to reveal the building’s interior rooms through cutaway walls—pinch or scroll manually whenever you want to zoom closer.',
+        desc: 'Explore the 3D exterior, tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz" to test your knowledge of The Stadthuys.',
         tint: null
       }
     };
@@ -512,7 +629,6 @@
       document.getElementById('eraBar').classList.toggle('ui-hidden', isUIHidden);
     }
 
-    // Apply era tint and cutaway transparency without altering camera zoom
     function updateModelMaterials() {
       if (!mv || !mv.model || !mv.model.materials) return;
       const eraTint = ERA_DATA[currentEra].tint;
@@ -546,7 +662,6 @@
       updateModelMaterials();
     }
 
-    // Enable interior cutaway view while keeping the current camera distance/zoom unchanged
     function activateInteriorCutaway() {
       isInsideBuilding = true;
       isWallCutaway = true;
@@ -566,7 +681,6 @@
       selectHotspot(1);
     }
 
-    // Return to solid exterior walls without jumping the camera unless reset is clicked
     function exitInteriorView() {
       stopSpeech();
       isInsideBuilding = false;
@@ -814,7 +928,7 @@
           document.querySelectorAll('.angle-target').forEach(el => {
             el.addEventListener('targetFound', () => {
               if (!isLockedOn) {
-                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) for Inside View');
+                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) or 4. Quiz');
               }
             });
           });
@@ -855,7 +969,7 @@
         redFrames++;
         document.getElementById('scanHint').textContent = `Analyzing architectural target... ${Math.min(100, redFrames * 25)}%`;
         if (redFrames >= 4) {
-          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) for Inside View');
+          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) or 4. Quiz');
         }
       } else {
         redFrames = Math.max(0, redFrames - 1);
@@ -936,7 +1050,166 @@
       exitInteriorView();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    /* Level 3 Interactive Historical Quiz (Section 5.3 & Change ID C4) */
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. During which period was The Stadthuys originally built?',
+        options: [
+          'A. British Colonial Period',
+          'B. Dutch Colonial Period',
+          'C. Modern Period'
+        ],
+        answer: 1,
+        explanation: 'The Stadthuys was originally built in 1650 during the Dutch colonial period as the residence of the Dutch Governor.'
+      },
+      {
+        q: '2. What was the original exterior facade appearance of The Stadthuys in 1650?',
+        options: [
+          'A. White lime-plastered masonry',
+          'B. Bright crimson-red stucco',
+          'C. Exposed glass and steel panels'
+        ],
+        answer: 0,
+        explanation: 'In 1650, The Stadthuys featured a white lime-plastered appearance before later colonial repainting.'
+      },
+      {
+        q: '3. How was The Stadthuys repurposed during the British Colonial Period after 1824?',
+        options: [
+          'A. A maritime lighthouse and naval dock',
+          'B. Administrative offices and the Malacca Free School',
+          'C. A royal palace for visiting monarchs'
+        ],
+        answer: 1,
+        explanation: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School.'
+      },
+      {
+        q: '4. Which architectural feature ventilates the East Gallery corridors naturally?',
+        options: [
+          'A. Underground stone aqueducts',
+          'B. Tall tropical teakwood louvered shutters',
+          'C. Motorized rooftop skylights'
+        ],
+        answer: 1,
+        explanation: 'Tall teakwood louvered shutters filter tropical daylight across the East Wing while drawing cool sea breezes through the interior.'
+      },
+      {
+        q: '5. Which organization currently preserves The Stadthuys as the Museum of History and Ethnography?',
+        options: [
+          'A. Melaka Museum Corporation (PERZIM)',
+          'B. Dutch East India Company (VOC)',
+          'C. British Straits Settlements Board'
+        ],
+        answer: 0,
+        explanation: 'The Stadthuys is preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone.'
+      }
+    ];
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function openHistoricalQuiz() {
+      stopSpeech();
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      document.getElementById('btnQuiz').classList.add('quiz-active');
+      document.getElementById('quizModalBackdrop').classList.add('open');
+      renderQuizQuestion();
+    }
+
+    function closeHistoricalQuiz() {
+      document.getElementById('btnQuiz').classList.remove('quiz-active');
+      document.getElementById('quizModalBackdrop').classList.remove('open');
+    }
+
+    function renderQuizQuestion() {
+      const body = document.getElementById('quizBody');
+      if (quizIndex >= QUIZ_QUESTIONS.length) {
+        const pct = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+        body.innerHTML = `
+          <div style="text-align:center; padding: 8px 4px;">
+            <div style="font-size:34px; margin-bottom:8px;">🏆</div>
+            <h3 class="quiz-question" style="margin-bottom:8px;">Heritage Quiz Completed!</h3>
+            <p style="font-size:14px; color:var(--gold-light); font-weight:700; margin-bottom:10px;">
+              Final Score: ${quizScore} / ${QUIZ_QUESTIONS.length} (${pct}%)
+            </p>
+            <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:16px;">
+              ${quizScore >= 4
+                ? 'Excellent work! You have mastered the Dutch, British, and UNESCO heritage evolution of The Stadthuys.'
+                : 'Great effort! Switch to 2. Inside View or toggle the 1650/1820/Present timeline below to inspect more details.'}
+            </p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button class="quiz-secondary-btn" onclick="openHistoricalQuiz()">↻ Retry Quiz</button>
+              <button class="quiz-action-btn" onclick="closeHistoricalQuiz()">Return to 3D Model</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUIZ_QUESTIONS[quizIndex];
+      quizAnswered = false;
+      body.innerHTML = `
+        <div class="quiz-progress-row">
+          <span>Question ${quizIndex + 1} of ${QUIZ_QUESTIONS.length}</span>
+          <span>Score: ${quizScore}</span>
+        </div>
+        <h3 class="quiz-question">${item.q}</h3>
+        <div class="quiz-options">
+          ${item.options.map((opt, idx) => `
+            <button class="quiz-opt-btn" id="qOpt${idx}" onclick="submitQuizAnswer(${idx})">${opt}</button>
+          `).join('')}
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-footer">
+          <button class="quiz-action-btn" id="quizNextBtn" style="display:none;" onclick="nextQuizQuestion()">
+            ${quizIndex === QUIZ_QUESTIONS.length - 1 ? 'See Final Score ›' : 'Next Question ›'}
+          </button>
+        </div>
+      `;
+    }
+
+    function submitQuizAnswer(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = QUIZ_QUESTIONS[quizIndex];
+      const isCorrect = selectedIdx === item.answer;
+      if (isCorrect) quizScore++;
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`qOpt${idx}`);
+        btn.disabled = true;
+        if (idx === item.answer) btn.classList.add('correct');
+        else if (idx === selectedIdx) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      fb.className = `quiz-feedback show ${isCorrect ? 'ok' : 'bad'}`;
+      fb.textContent = isCorrect
+        ? `✓ Correct! ${item.explanation}`
+        : `✕ Incorrect. ${item.explanation}`;
+
+      document.getElementById('quizNextBtn').style.display = 'inline-block';
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      renderQuizQuestion();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Verify whether index.html or index_2.html exists for Menu button
+      try {
+        const resIdx = await fetch('./index.html', { method: 'HEAD' });
+        if (!resIdx.ok) {
+          const resFallback = await fetch('./index_2.html', { method: 'HEAD' });
+          if (resFallback.ok) {
+            document.getElementById('menuReturnLink').setAttribute('href', './index_2.html');
+          }
+        }
+      } catch (e) {}
+
       const params = new URLSearchParams(window.location.search);
       const mode = params.get('mode');
       const era = params.get('era');
@@ -945,7 +1218,10 @@
         switchMode('scan');
       } else if (mode === 'inside') {
         mv.addEventListener('load', () => setTimeout(() => enterInteriorHall(), 250), { once: true });
+      } else if (mode === 'quiz') {
+        openHistoricalQuiz();
       }
+
       if (era && ['1650', '1820', 'present'].includes(era)) {
         const eraBtns = document.querySelectorAll('.era-btn');
         const map = { '1650': 0, '1820': 1, 'present': 2 };
