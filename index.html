@@ -16,13 +16,14 @@
   <style>
     :root {
       --bg-obsidian: #060911;
-      --glass-panel: rgba(12, 17, 29, 0.84);
-      --glass-card: rgba(17, 24, 41, 0.78);
+      --glass-panel: rgba(12, 17, 29, 0.86);
+      --glass-card: rgba(17, 24, 41, 0.80);
       --glass-border: rgba(212, 175, 55, 0.28);
       --gold-primary: #d4af37;
       --gold-light: #f3e5ab;
       --crimson-accent: #9e2a2b;
       --crimson-bright: #c1121f;
+      --emerald-accent: #10b981;
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
       --font-display: 'Cinzel', Georgia, serif;
@@ -47,7 +48,7 @@
       position: sticky; top: 0; z-index: 100;
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 20px;
-      background: rgba(7, 10, 18, 0.82); backdrop-filter: blur(16px);
+      background: rgba(7, 10, 18, 0.84); backdrop-filter: blur(16px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .nav-brand {
@@ -66,6 +67,21 @@
       font-family: var(--font-display); font-size: 14px; font-weight: 700;
       letter-spacing: 0.08em; color: var(--gold-light);
     }
+    .nav-actions {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-quiz-btn {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light); font-family: var(--font-sans);
+      font-size: 12px; font-weight: 700;
+      padding: 8px 13px; border-radius: 999px; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-quiz-btn:hover {
+      background: rgba(212, 175, 55, 0.26);
+      border-color: var(--gold-primary);
+    }
     .nav-cta {
       text-decoration: none;
       background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
@@ -82,7 +98,7 @@
 
     /* Main Layout Wrapper */
     .page-wrapper {
-      width: 100%; max-width: 960px; margin: 0 auto;
+      width: 100%; max-width: 980px; margin: 0 auto;
       padding: 28px 18px 48px;
       display: flex; flex-direction: column; gap: 28px;
     }
@@ -110,16 +126,16 @@
     }
     .hero-desc {
       font-size: 14.5px; line-height: 1.6; color: var(--text-muted);
-      max-width: 600px; margin: 0 auto 22px;
+      max-width: 630px; margin: 0 auto 22px;
     }
     .hero-buttons {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 11px;
     }
     .btn-primary {
       text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
       background: linear-gradient(135deg, var(--gold-primary), #b68d21);
       color: #080b12; font-weight: 700; font-size: 13.5px;
-      padding: 13px 22px; border-radius: 14px;
+      padding: 13px 20px; border-radius: 14px;
       box-shadow: 0 10px 26px rgba(212, 175, 55, 0.32);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
@@ -131,8 +147,9 @@
       text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
       background: var(--glass-card); backdrop-filter: blur(12px);
       color: var(--gold-light); font-weight: 600; font-size: 13.5px;
-      padding: 13px 22px; border-radius: 14px;
+      padding: 13px 20px; border-radius: 14px;
       border: 1px solid var(--glass-border);
+      cursor: pointer; font-family: var(--font-sans);
       transition: all 0.2s ease;
     }
     .btn-secondary:hover {
@@ -155,7 +172,7 @@
     }
     .metric-lbl {
       font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.6); margin-top: 3px;
+      color: rgba(255, 255, 255, 0.62); margin-top: 3px;
     }
 
     /* Section Headings */
@@ -171,9 +188,9 @@
       font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #fff;
     }
 
-    /* Primary Launch Cards Grid */
+    /* 3-Level Multi-Interaction Grid (Section 5.0 of PBL Report) */
     .launch-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
     }
     .launch-card {
       text-decoration: none; color: inherit;
@@ -183,7 +200,7 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
       transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
-      cursor: pointer; text-align: left;
+      cursor: pointer; text-align: left; font-family: var(--font-sans);
     }
     .launch-card:hover {
       border-color: var(--gold-primary);
@@ -194,27 +211,39 @@
       border-color: rgba(212, 175, 55, 0.45);
       background: linear-gradient(145deg, rgba(158, 42, 43, 0.26), rgba(17, 24, 41, 0.9));
     }
+    .launch-card.quiz-card {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(17, 24, 41, 0.92));
+    }
     .card-top {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .card-icon {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 42px; height: 42px; border-radius: 12px;
       background: rgba(212, 175, 55, 0.14);
       border: 1px solid rgba(212, 175, 55, 0.32);
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px;
+      font-size: 19px; flex-shrink: 0;
     }
     .featured .card-icon {
       background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-accent));
       border-color: var(--gold-primary);
     }
+    .quiz-card .card-icon {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
     .card-pill {
-      font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; padding: 4px 9px; border-radius: 999px;
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 4px 8px; border-radius: 999px;
       background: rgba(212, 175, 55, 0.14); color: var(--gold-light);
+      text-align: right;
+    }
+    .quiz-card .card-pill {
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7;
     }
     .card-title {
-      font-family: var(--font-display); font-size: 16px; font-weight: 700;
+      font-family: var(--font-display); font-size: 15.5px; font-weight: 700;
       color: #fff; margin-bottom: 5px;
     }
     .card-desc {
@@ -225,8 +254,9 @@
       font-size: 12px; font-weight: 700; color: var(--gold-primary);
       padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
+    .quiz-card .card-link-row { color: #6ee7b7; }
 
-    /* Interactive 3-Era Preview Panel */
+    /* Interactive 3-Era Preview & Architectural Comparison Panel */
     .era-panel {
       background: var(--glass-panel); backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border); border-radius: 20px;
@@ -247,10 +277,10 @@
       color: #080b12; font-weight: 700;
     }
     .era-content {
-      display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center;
+      display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center;
     }
     .era-swatch-box {
-      height: 96px; border-radius: 14px;
+      height: 104px; border-radius: 14px;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 8px;
@@ -270,6 +300,15 @@
     }
     .era-info-desc {
       font-size: 12.5px; line-height: 1.5; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .era-specs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 11px;
+    }
+    .spec-chip {
+      font-size: 11px; color: var(--gold-light);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      padding: 4px 10px; border-radius: 8px;
     }
     .era-launch-link {
       display: inline-flex; align-items: center; gap: 6px;
@@ -335,12 +374,105 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
 
+    /* Level 3 Interactive Historical Quiz Modal (Change ID C4) */
+    .quiz-modal-backdrop {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(4, 6, 12, 0.85); backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .quiz-modal-backdrop.open { display: flex; }
+    .quiz-modal {
+      width: 100%; max-width: 520px;
+      background: #0d1322; border: 1px solid var(--gold-primary);
+      border-radius: 20px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      animation: modalPop 0.25s ease;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .quiz-level-tag {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .quiz-close-btn {
+      background: rgba(255, 255, 255, 0.08); border: none; color: #fff;
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      font-size: 15px; display: flex; align-items: center; justify-content: center;
+    }
+    .quiz-close-btn:hover { background: var(--crimson-bright); }
+    .quiz-progress-row {
+      display: flex; justify-content: space-between; font-size: 12px;
+      color: var(--text-muted); margin-bottom: 8px; font-weight: 600;
+    }
+    .quiz-question {
+      font-family: var(--font-display); font-size: 17px; font-weight: 700;
+      color: #fff; line-height: 1.4; margin-bottom: 16px;
+    }
+    .quiz-options {
+      display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px;
+    }
+    .quiz-opt-btn {
+      width: 100%; text-align: left; padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px; color: var(--text-main);
+      font-family: var(--font-sans); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--gold-primary);
+      background: rgba(212, 175, 55, 0.12);
+    }
+    .quiz-opt-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981; color: #a7f3d0; font-weight: 700;
+    }
+    .quiz-opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444; color: #fecaca;
+    }
+    .quiz-feedback {
+      display: none; padding: 12px 14px; border-radius: 12px;
+      font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+    }
+    .quiz-feedback.bad {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fee2e2;
+    }
+    .quiz-footer {
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+    .quiz-next-btn {
+      display: none; background: linear-gradient(135deg, var(--gold-primary), #b68d21);
+      color: #080b12; border: none; font-weight: 700; font-size: 13px;
+      padding: 10px 18px; border-radius: 10px; cursor: pointer;
+    }
+    .quiz-next-btn.show { display: inline-block; }
+
     /* Footer */
     .footer {
       text-align: center; padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 11.5px; color: rgba(255, 255, 255, 0.5);
-      line-height: 1.6;
+      font-size: 11.5px; color: rgba(255, 255, 255, 0.55);
+      line-height: 1.65;
     }
 
     @media (max-width: 560px) {
@@ -359,7 +491,10 @@
       <div class="nav-crest">S</div>
       <span class="nav-title">THE STADTHUYS XR</span>
     </a>
-    <a href="./ar.html" data-ar-query="" class="nav-cta">Launch XR App ›</a>
+    <div class="nav-actions">
+      <button class="nav-quiz-btn" onclick="openHistoricalQuiz()">🧠 Heritage Quiz</button>
+      <a href="./ar.html" data-ar-query="" class="nav-cta">Launch XR ›</a>
+    </div>
   </header>
 
   <main class="page-wrapper">
@@ -369,12 +504,13 @@
       <div class="unesco-badge">✦ Melaka UNESCO World Heritage Site • Est. 1650</div>
       <h1 class="hero-title">THE STADTHUYS XR</h1>
       <p class="hero-desc">
-        An interactive WebXR digital heritage exhibition reconstructing Southeast Asia’s oldest surviving Dutch colonial landmark across three historical eras.
+        A Dynamic WebXR digital heritage exhibition reconstructing Southeast Asia’s oldest surviving Dutch colonial landmark across three historical eras and three interactive learning levels.
       </p>
       <div class="hero-buttons">
-        <a href="./ar.html?mode=3d" data-ar-query="?mode=3d" class="btn-primary">🏛️ Open 3D Architectural Explorer</a>
-        <a href="./ar.html?mode=inside" data-ar-query="?mode=inside" class="btn-secondary">🚪 Enter Interior View</a>
-        <a href="./ar.html?mode=scan" data-ar-query="?mode=scan" class="btn-secondary">📷 Scan Building (WebAR)</a>
+        <a href="./ar.html?mode=3d" data-ar-query="?mode=3d" class="btn-primary">🏛️ 3D Exterior Explorer</a>
+        <a href="./ar.html?mode=inside" data-ar-query="?mode=inside" class="btn-secondary">🚪 Inside Cutaway View</a>
+        <a href="./ar.html?mode=scan" data-ar-query="?mode=scan" class="btn-secondary">📷 Scan Building (AR)</a>
+        <button class="btn-secondary" onclick="openHistoricalQuiz()">🧠 Take Heritage Quiz</button>
       </div>
     </section>
 
@@ -386,37 +522,38 @@
       </div>
       <div>
         <div class="metric-val">3 Eras</div>
-        <div class="metric-lbl">Facade Materials</div>
+        <div class="metric-lbl">PBR Facade Materials</div>
       </div>
       <div>
-        <div class="metric-val">4 Rooms</div>
-        <div class="metric-lbl">Interior Zoom</div>
+        <div class="metric-val">3 Levels</div>
+        <div class="metric-lbl">Explore • Discover • Quiz</div>
       </div>
       <div>
         <div class="metric-val">WebXR</div>
-        <div class="metric-lbl">No App Required</div>
+        <div class="metric-lbl">Zero-Install Access</div>
       </div>
     </section>
 
-    <!-- 3. Exhibition Modes -->
+    <!-- 3. Multi-Level Interaction Modules (Section 5.0: Explore, Discover, Participate) -->
     <section>
       <div class="section-header">
         <div>
-          <div class="section-tag">Interactive Modules</div>
-          <h2 class="section-title">Select Experience Mode</h2>
+          <div class="section-tag">Multi-Level Interaction Framework</div>
+          <h2 class="section-title">Select Experience Level</h2>
         </div>
       </div>
 
       <div class="launch-grid">
+        <!-- Level 1: Basic Interaction (Explore) -->
         <a href="./ar.html?mode=3d" data-ar-query="?mode=3d" class="launch-card featured">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
               <div class="card-icon">🏛️</div>
-              <span class="card-pill">Studio Mode</span>
+              <span class="card-pill">Level 1 • Explore</span>
             </div>
-            <h3 class="card-title">1. 3D Exterior Explorer</h3>
+            <h3 class="card-title">1. 3D Exterior Visualisation</h3>
             <p class="card-desc">
-              Rotate 360°, pinch-to-zoom, switch historical eras, and listen to the curator audio guide.
+              Rotate 360°, zoom freely, switch between 1650 Dutch, 1820 British, and Present-Day eras, and listen to audio narration.
             </p>
           </div>
           <div class="card-link-row">
@@ -425,32 +562,16 @@
           </div>
         </a>
 
-        <a href="./ar.html?mode=inside" data-ar-query="?mode=inside" class="launch-card">
-          <div>
-            <div class="card-top" style="margin-bottom:12px;">
-              <div class="card-icon">🚪</div>
-              <span class="card-pill">Cutaway View</span>
-            </div>
-            <h3 class="card-title">2. Inside Building Walkthrough</h3>
-            <p class="card-desc">
-              Zoom directly inside the building with semi-transparent cutaway walls to inspect the interior halls and rooms.
-            </p>
-          </div>
-          <div class="card-link-row">
-            <span>Step Inside Building</span>
-            <span>›</span>
-          </div>
-        </a>
-
+        <!-- Level 1/2: AR Camera Scanning -->
         <a href="./ar.html?mode=scan" data-ar-query="?mode=scan" class="launch-card">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
               <div class="card-icon">📷</div>
-              <span class="card-pill">Live Camera AR</span>
+              <span class="card-pill">Level 1 • Scan AR</span>
             </div>
-            <h3 class="card-title">3. Multi-Angle Building Scanner</h3>
+            <h3 class="card-title">2. AR Building Scanner</h3>
             <p class="card-desc">
-              Point your smartphone or webcam at The Stadthuys from any angle to unlock the interactive AR model.
+              Use the guided laser reticle to scan The Stadthuys and anchor the interactive 3D historical model onto your live camera view.
             </p>
           </div>
           <div class="card-link-row">
@@ -458,15 +579,51 @@
             <span>›</span>
           </div>
         </a>
+
+        <!-- Level 2: Intermediate Interaction (Discover) -->
+        <a href="./ar.html?mode=inside" data-ar-query="?mode=inside" class="launch-card">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon">🚪</div>
+              <span class="card-pill">Level 2 • Discover</span>
+            </div>
+            <h3 class="card-title">3. Inside View Cutaway</h3>
+            <p class="card-desc">
+              Toggle semi-transparent cutaway walls and tap pins 1–4 to inspect the Governor’s Council Chamber, Staircase, and Upper Roof.
+            </p>
+          </div>
+          <div class="card-link-row">
+            <span>Inspect Interior Spaces</span>
+            <span>›</span>
+          </div>
+        </a>
+
+        <!-- Level 3: Advanced Interaction (Participate) -->
+        <button type="button" class="launch-card quiz-card" onclick="openHistoricalQuiz()">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon">🧠</div>
+              <span class="card-pill">Level 3 • Participate</span>
+            </div>
+            <h3 class="card-title">4. Historical Knowledge Quiz</h3>
+            <p class="card-desc">
+              Test your understanding of Dutch and British architectural changes with instant feedback and a final heritage score.
+            </p>
+          </div>
+          <div class="card-link-row">
+            <span>Start 5-Question Quiz</span>
+            <span>›</span>
+          </div>
+        </button>
       </div>
     </section>
 
-    <!-- 4. Historical Facade Evolution Preview -->
+    <!-- 4. Historical Facade Evolution & Comparison Activity (Section 4.3 & 4.5) -->
     <section class="era-panel">
       <div class="section-header">
         <div>
-          <div class="section-tag">Chronological Archive</div>
-          <h2 class="section-title">3-Era Facade Evolution</h2>
+          <div class="section-tag">Historical Comparison Activity</div>
+          <h2 class="section-title">3-Era Architectural Evolution</h2>
         </div>
       </div>
 
@@ -478,27 +635,31 @@
 
       <div class="era-content">
         <div class="era-swatch-box" id="eraSwatch" style="background: linear-gradient(145deg, #c1121f, #780000); color: #fff;">
-          <div class="swatch-year" id="swatchYear">2026</div>
+          <div class="swatch-year" id="swatchYear">Present</div>
           <div class="swatch-label" id="swatchLabel">Crimson Red</div>
         </div>
         <div>
           <h3 class="era-info-title" id="eraPreviewTitle">Iconic Crimson-Red UNESCO Heritage Landmark</h3>
           <p class="era-info-desc" id="eraPreviewDesc">
-            Preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.
+            Preserved under the Melaka Museum Corporation (PERZIM) as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.
           </p>
+          <div class="era-specs" id="eraSpecs">
+            <span class="spec-chip"><strong>Facade:</strong> Salmon-Crimson Plaster</span>
+            <span class="spec-chip"><strong>Function:</strong> PERZIM Heritage Museum</span>
+          </div>
           <a href="./ar.html?era=present" data-ar-query="?era=present" id="eraDeepLink" class="era-launch-link">
-            Inspect Present Red in 3D Viewer ›
+            Compare Present Red in 3D PBR Viewer ›
           </a>
         </div>
       </div>
     </section>
 
-    <!-- 5. 4 Interior & Architectural Hotspots Overview -->
+    <!-- 5. 4 Interior & Architectural Hotspots Overview (Level 2: Discover) -->
     <section>
       <div class="section-header">
         <div>
-          <div class="section-tag">Click Any Room to Zoom Inside</div>
-          <h2 class="section-title">Interior &amp; Architectural Guide</h2>
+          <div class="section-tag">Level 2 • Click Any Room to Inspect Inside</div>
+          <h2 class="section-title">Interior &amp; Architectural Hotspots</h2>
         </div>
       </div>
 
@@ -506,25 +667,25 @@
         <a href="./ar.html?pin=0" data-ar-query="?pin=0" class="hotspot-card">
           <div class="hs-badge">1</div>
           <h3 class="hs-title">Left Wing • Council Chamber</h3>
-          <p class="hs-desc">Zoom inside the West Wing Dutch Governor’s administrative council hall.</p>
+          <p class="hs-desc">Inspect the West Wing Dutch VOC Governor’s administrative council hall with thick lime-plastered brick walls.</p>
         </a>
 
         <a href="./ar.html?pin=1" data-ar-query="?pin=1" class="hotspot-card">
           <div class="hs-badge">2</div>
           <h3 class="hs-title">Entrance Hall • Twin Staircase</h3>
-          <p class="hs-desc">Zoom inside the central foyer and grand ceremonial reception gallery.</p>
+          <p class="hs-desc">Explore the central foyer, grand ceremonial staircase, and wide hardwood reception floorboards.</p>
         </a>
 
         <a href="./ar.html?pin=2" data-ar-query="?pin=2" class="hotspot-card">
           <div class="hs-badge">3</div>
           <h3 class="hs-title">East Gallery • Louvered Wing</h3>
-          <p class="hs-desc">Zoom inside the East Wing corridors ventilated by tall teakwood shutters.</p>
+          <p class="hs-desc">Discover the East Wing ethnography corridors ventilated by tall tropical teakwood shutters.</p>
         </a>
 
         <a href="./ar.html?pin=3" data-ar-query="?pin=3" class="hotspot-card">
           <div class="hs-badge">4</div>
           <h3 class="hs-title">Upper Hall • Timber Roof</h3>
-          <p class="hs-desc">Zoom into the upper level hardwood joists and pitched clay-tiled roof.</p>
+          <p class="hs-desc">Examine the upper level tropical hardwood joists and steep clay-tiled roof built for monsoon resilience.</p>
         </a>
       </div>
     </section>
@@ -532,10 +693,10 @@
     <!-- 6. Mobile QR Code & Direct Exhibition Link -->
     <section class="qr-section">
       <div class="qr-text">
-        <div class="section-tag">Instant Mobile Access</div>
-        <h2 class="section-title" style="margin-bottom:6px;">Scan to Launch on Smartphone</h2>
+        <div class="section-tag">Instant Smartphone Access</div>
+        <h2 class="section-title" style="margin-bottom:6px;">Scan to Launch on Mobile</h2>
         <p class="card-desc">
-          Scan this QR code with your phone camera to open the WebAR application directly in Chrome or Safari—no app installation needed.
+          Scan this QR code with your phone camera to open the WebXR application directly in Chrome or Safari—no App Store download required.
         </p>
         <div class="url-box">
           <span class="url-text" id="liveUrlText">https://yoong123-svg.github.io/stadthuys-xr/ar.html</span>
@@ -547,16 +708,26 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <strong>The Stadthuys XR — Digital Heritage Exhibition</strong><br>
-      BITM3113 Interactive Media Project Management • Universiti Teknikal Malaysia Melaka (UTeM)
+      <strong>The Stadthuys XR — Dynamic Digital Heritage Exhibition</strong><br>
+      BITM3133 Interactive Media Project Management • Faculty of Information and Communication Technology, UTeM
     </footer>
 
   </main>
 
+  <!-- Level 3: Interactive Historical Quiz Modal (Change ID C4) -->
+  <div class="quiz-modal-backdrop" id="quizModalBackdrop" onclick="if(event.target===this) closeHistoricalQuiz()">
+    <div class="quiz-modal">
+      <div class="quiz-header">
+        <span class="quiz-level-tag">Level 3 • Historical Knowledge Quiz</span>
+        <button class="quiz-close-btn" onclick="closeHistoricalQuiz()" title="Close Quiz">✕</button>
+      </div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+
   <script>
     let resolvedArTarget = './ar.html';
     let fullLiveArUrl = 'https://yoong123-svg.github.io/stadthuys-xr/ar.html';
-    let currentEraQuery = '?era=present';
 
     function updateAllArLinks(baseFile) {
       resolvedArTarget = baseFile;
@@ -570,14 +741,14 @@
       if (urlTextEl) urlTextEl.textContent = fullLiveArUrl;
     }
 
-    // Automatically verify whether ar.html or index1.html exists on the server so links never break
+    // Automatically check whether ar.html or ar_2.html exists so links never break
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         const resAr = await fetch('./ar.html', { method: 'HEAD' });
         if (!resAr.ok) {
-          const resFallback = await fetch('./index1.html', { method: 'HEAD' });
+          const resFallback = await fetch('./ar_2.html', { method: 'HEAD' });
           if (resFallback.ok) {
-            updateAllArLinks('./index1.html');
+            updateAllArLinks('./ar_2.html');
           }
         }
       } catch (e) {
@@ -596,17 +767,26 @@
           correctLevel: QRCode.CorrectLevel.M
         });
       }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('quiz') === '1') {
+        openHistoricalQuiz();
+      }
     });
 
     const ERA_PREVIEWS = {
       '1650': {
         year: '1650',
-        label: 'Stone Plaster',
+        label: 'White Plaster',
         bg: 'linear-gradient(145deg, #64615b, #3d3b37)',
         textColor: '#f8fafc',
         title: '1650 Dutch VOC Governor’s Residence',
-        desc: 'Originally built in 1650 as the official residence of the Dutch Governor of Malacca, featuring weathered lime-plaster masonry and heavy teak shutters.',
-        linkText: 'Inspect 1650 Dutch Era in 3D Viewer ›',
+        desc: 'Originally constructed in 1650 as the official residence of the Dutch Governor of Malacca, featuring weathered white lime-plaster masonry and heavy teak shutters.',
+        specs: [
+          '<strong>Facade:</strong> White Lime-Plaster & Stone',
+          '<strong>Function:</strong> Dutch VOC Governor’s Residence'
+        ],
+        linkText: 'Compare 1650 Dutch Era in 3D PBR Viewer ›',
         query: '?era=1650'
       },
       '1820': {
@@ -615,8 +795,12 @@
         bg: 'linear-gradient(145deg, #d18557, #9c5630)',
         textColor: '#ffffff',
         title: '1820s British Colonial Administration',
-        desc: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School in warm ochre tones.',
-        linkText: 'Inspect 1820 Ochre Era in 3D Viewer ›',
+        desc: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School with warm ochre-red laterite finishes.',
+        specs: [
+          '<strong>Facade:</strong> Warm Ochre & Laterite Paint',
+          '<strong>Function:</strong> British Offices & Malacca Free School'
+        ],
+        linkText: 'Compare 1820 British Era in 3D PBR Viewer ›',
         query: '?era=1820'
       },
       'present': {
@@ -625,8 +809,12 @@
         bg: 'linear-gradient(145deg, #c1121f, #780000)',
         textColor: '#ffffff',
         title: 'Iconic Crimson-Red UNESCO Heritage Landmark',
-        desc: 'Preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.',
-        linkText: 'Inspect Present Red in 3D Viewer ›',
+        desc: 'Preserved under the Melaka Museum Corporation (PERZIM) as the centerpiece of Melaka’s UNESCO World Heritage zone, housing the Museum of History and Ethnography.',
+        specs: [
+          '<strong>Facade:</strong> Salmon-Crimson Plaster',
+          '<strong>Function:</strong> PERZIM Heritage Museum'
+        ],
+        linkText: 'Compare Present Red in 3D PBR Viewer ›',
         query: '?era=present'
       }
     };
@@ -636,7 +824,6 @@
       btn.classList.add('active');
 
       const data = ERA_PREVIEWS[era];
-      currentEraQuery = data.query;
       const swatch = document.getElementById('eraSwatch');
       swatch.style.background = data.bg;
       swatch.style.color = data.textColor;
@@ -645,6 +832,9 @@
       document.getElementById('swatchLabel').textContent = data.label;
       document.getElementById('eraPreviewTitle').textContent = data.title;
       document.getElementById('eraPreviewDesc').textContent = data.desc;
+
+      const specsEl = document.getElementById('eraSpecs');
+      specsEl.innerHTML = data.specs.map(s => `<span class="spec-chip">${s}</span>`).join('');
 
       const link = document.getElementById('eraDeepLink');
       link.textContent = data.linkText;
@@ -658,6 +848,151 @@
         btn.textContent = '✓ Copied!';
         setTimeout(() => { btn.textContent = 'Copy Link'; }, 2000);
       });
+    }
+
+    /* Level 3 Interactive Historical Quiz (Section 5.3 & Change ID C4) */
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. During which period was The Stadthuys originally built?',
+        options: [
+          'A. British Colonial Period',
+          'B. Dutch Colonial Period',
+          'C. Modern Period'
+        ],
+        answer: 1,
+        explanation: 'Correct! The Stadthuys was originally built in 1650 during the Dutch colonial period as the residence of the Dutch Governor.'
+      },
+      {
+        q: '2. What was the original exterior facade appearance of The Stadthuys in 1650?',
+        options: [
+          'A. White lime-plastered masonry',
+          'B. Bright crimson-red stucco',
+          'C. Exposed glass and steel panels'
+        ],
+        answer: 0,
+        explanation: 'In 1650, The Stadthuys featured a white lime-plastered appearance before later colonial repainting.'
+      },
+      {
+        q: '3. How was The Stadthuys repurposed during the British Colonial Period after 1824?',
+        options: [
+          'A. A maritime lighthouse and naval dock',
+          'B. Administrative offices and the Malacca Free School',
+          'C. A royal palace for visiting monarchs'
+        ],
+        answer: 1,
+        explanation: 'Following the Anglo-Dutch Treaty of 1824, British officials converted the complex into administrative offices and the Malacca Free School.'
+      },
+      {
+        q: '4. Which architectural feature ventilates the East Gallery corridors naturally?',
+        options: [
+          'A. Underground stone aqueducts',
+          'B. Tall tropical teakwood louvered shutters',
+          'C. Motorized rooftop skylights'
+        ],
+        answer: 1,
+        explanation: 'Tall teakwood louvered shutters filter tropical daylight across the East Wing while drawing cool sea breezes through the interior.'
+      },
+      {
+        q: '5. Which organization currently preserves The Stadthuys as the Museum of History and Ethnography?',
+        options: [
+          'A. Melaka Museum Corporation (PERZIM)',
+          'B. Dutch East India Company (VOC)',
+          'C. British Straits Settlements Board'
+        ],
+        answer: 0,
+        explanation: 'The Stadthuys is preserved under PERZIM as the centerpiece of Melaka’s UNESCO World Heritage zone.'
+      }
+    ];
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function openHistoricalQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      document.getElementById('quizModalBackdrop').classList.add('open');
+      renderQuizQuestion();
+    }
+
+    function closeHistoricalQuiz() {
+      document.getElementById('quizModalBackdrop').classList.remove('open');
+    }
+
+    function renderQuizQuestion() {
+      const body = document.getElementById('quizBody');
+      if (quizIndex >= QUIZ_QUESTIONS.length) {
+        const pct = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+        body.innerHTML = `
+          <div style="text-align:center; padding: 10px 4px;">
+            <div style="font-size:36px; margin-bottom:8px;">🏆</div>
+            <h3 class="quiz-question" style="margin-bottom:8px;">Heritage Quiz Completed!</h3>
+            <p style="font-size:14px; color:var(--gold-light); font-weight:700; margin-bottom:10px;">
+              Final Score: ${quizScore} / ${QUIZ_QUESTIONS.length} (${pct}%)
+            </p>
+            <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin-bottom:18px;">
+              ${quizScore >= 4
+                ? 'Excellent work! You have mastered the Dutch, British, and UNESCO heritage evolution of The Stadthuys.'
+                : 'Great effort! Explore the 3D Exterior and Inside View cutaway rooms to discover even more architectural details.'}
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn-secondary" onclick="openHistoricalQuiz()">↻ Retry Quiz</button>
+              <a href="${resolvedArTarget}?mode=inside" class="btn-primary">🚪 Explore Inside View</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUIZ_QUESTIONS[quizIndex];
+      quizAnswered = false;
+      body.innerHTML = `
+        <div class="quiz-progress-row">
+          <span>Question ${quizIndex + 1} of ${QUIZ_QUESTIONS.length}</span>
+          <span>Score: ${quizScore}</span>
+        </div>
+        <h3 class="quiz-question">${item.q}</h3>
+        <div class="quiz-options">
+          ${item.options.map((opt, idx) => `
+            <button class="quiz-opt-btn" id="qOpt${idx}" onclick="submitQuizAnswer(${idx})">${opt}</button>
+          `).join('')}
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-footer">
+          <button class="quiz-next-btn" id="quizNextBtn" onclick="nextQuizQuestion()">
+            ${quizIndex === QUIZ_QUESTIONS.length - 1 ? 'See Final Score ›' : 'Next Question ›'}
+          </button>
+        </div>
+      `;
+    }
+
+    function submitQuizAnswer(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = QUIZ_QUESTIONS[quizIndex];
+      const isCorrect = selectedIdx === item.answer;
+      if (isCorrect) quizScore++;
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`qOpt${idx}`);
+        btn.disabled = true;
+        if (idx === item.answer) btn.classList.add('correct');
+        else if (idx === selectedIdx) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      fb.className = `quiz-feedback show ${isCorrect ? 'ok' : 'bad'}`;
+      fb.textContent = isCorrect
+        ? item.explanation
+        : `Incorrect. ${item.explanation}`;
+
+      document.getElementById('quizNextBtn').classList.add('show');
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      renderQuizQuestion();
     }
   </script>
 </body>
