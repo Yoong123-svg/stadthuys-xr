@@ -102,7 +102,6 @@
 
   <model-viewer
     id="viewer"
-    src="./The%20Stadthuys%20.glb"
     alt="The Stadthuys, Tan Beng Swee Clock Tower, and Christ Church Melaka"
     camera-controls
     auto-rotate
@@ -127,6 +126,27 @@
 
   <script>
     const viewer = document.getElementById('viewer');
+
+    // Automatically finds whichever .glb filename exists in your GitHub repo
+    (async function resolveModelFile() {
+      const candidates = [
+        './stadthuys%20.glb',
+        './stadthuys.glb',
+        './The%20Stadthuys%20.glb',
+        './The%20Stadthuys.glb'
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { method: 'HEAD' });
+          if (res.ok) {
+            viewer.src = url;
+            return;
+          }
+        } catch (e) {}
+      }
+      viewer.src = './stadthuys%20.glb';
+    })();
+
     function setView(orbit, target) {
       viewer.autoRotate = false;
       viewer.cameraOrbit = orbit;
