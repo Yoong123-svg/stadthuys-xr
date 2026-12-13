@@ -28,28 +28,26 @@
 
     body {
       min-height: 100vh;
-      display: flex;
-      align-items: center;
       background:
-        radial-gradient(circle at 50% 0%, rgba(158, 42, 43, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 50% 0%, rgba(158, 42, 43, 0.24) 0%, transparent 48%),
         radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.09) 0%, transparent 42%),
         var(--bg-dark);
       color: var(--text-main);
       font-family: var(--font-sans);
       line-height: 1.55;
-      padding: 36px 18px 48px;
+      padding: 32px 18px 52px;
     }
 
     .container {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
     }
 
     /* Hero Header */
     .hero {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 22px;
     }
     .kicker {
       display: inline-block;
@@ -73,8 +71,8 @@
       margin-bottom: 10px;
     }
     .hero p {
-      max-width: 680px;
-      margin: 0 auto 20px;
+      max-width: 700px;
+      margin: 0 auto 18px;
       font-size: 14px;
       color: var(--text-soft);
     }
@@ -113,14 +111,113 @@
       border-color: var(--gold-bright);
     }
 
+    /* Interactive Curator Banter & Era Strip */
+    .hub-utility-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 860px) {
+      .hub-utility-grid { grid-template-columns: 1fr; }
+    }
+
+    .banter-box, .era-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    .banter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .banter-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .banter-next-btn {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-bright);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .banter-next-btn:hover {
+      background: var(--gold-bright);
+      color: #090d16;
+    }
+    .banter-quote {
+      font-size: 13px;
+      color: var(--text-soft);
+      min-height: 40px;
+    }
+
+    .era-strip-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-mid);
+      margin-bottom: 10px;
+    }
+    .era-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .era-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 8px 8px;
+      border-radius: 11px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .era-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold-bright);
+    }
+    .era-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      margin-bottom: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .era-chip strong {
+      font-size: 11.5px;
+      color: #fff;
+    }
+    .era-chip small {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
     /* Landmark Cards Grid */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 18px;
+      margin-bottom: 22px;
     }
     @media (max-width: 860px) {
-      body { align-items: flex-start; }
       .cards-grid { grid-template-columns: 1fr; }
     }
 
@@ -197,6 +294,14 @@
       background: rgba(212, 175, 55, 0.16);
       border-color: var(--gold-bright);
     }
+
+    /* Footer Note */
+    .menu-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      padding-top: 4px;
+    }
   </style>
 </head>
 <body>
@@ -215,6 +320,40 @@
         <a class="btn-secondary" href="ar.html?mode=quiz">Heritage Quiz</a>
       </div>
     </header>
+
+    <!-- Creative Curator Wit + Quick Era Launchers -->
+    <section class="hub-utility-grid">
+      <div class="banter-box">
+        <div class="banter-top">
+          <span class="banter-tag">🎭 Curator's Desk • Unfiltered Heritage Notes</span>
+          <button type="button" class="banter-next-btn" onclick="cycleBanter()">Next Quip ↻</button>
+        </div>
+        <p class="banter-quote" id="banterText">
+          Plot twist: Dutch Square wasn't born red. Both The Stadthuys and Christ Church rocked a white lime-plastered look before the big 1911 red repainting turned the whole block into a crimson icon.
+        </p>
+      </div>
+
+      <div class="era-strip">
+        <div class="era-strip-title">Jump Directly Into an Era in AR</div>
+        <div class="era-pills">
+          <a class="era-chip" href="ar.html?era=1650">
+            <span class="era-swatch" style="background:#f4f1ea;"></span>
+            <strong>1650 White</strong>
+            <small>Early Dutch</small>
+          </a>
+          <a class="era-chip" href="ar.html?era=1820">
+            <span class="era-swatch" style="background:#d6b482;"></span>
+            <strong>1820s Colonial</strong>
+            <small>British Era</small>
+          </a>
+          <a class="era-chip" href="ar.html?era=present">
+            <span class="era-swatch" style="background:#b92828;"></span>
+            <strong>1911+ Red</strong>
+            <small>Red Square</small>
+          </a>
+        </div>
+      </div>
+    </section>
 
     <section class="cards-grid">
       <!-- Card 1: The Stadthuys -->
@@ -268,6 +407,26 @@
         <a class="card-cta" href="ar.html?mode=quiz">Test Knowledge in Quiz →</a>
       </article>
     </section>
+
+    <footer class="menu-footer">
+      Melaka Heritage AR Guide • No time machine or bucket of red paint required.
+    </footer>
   </main>
+
+  <script>
+    const BANTER_QUIPS = [
+      'Plot twist: Dutch Square wasn\'t born red. Both The Stadthuys and Christ Church rocked a white lime-plastered look before the big 1911 red repainting turned the whole block into a crimson icon.',
+      'Christ Church\'s 40-foot ceiling uses heavy timber beams each cut from a single tree, and its floor features granite ballast—proof that 18th-century builders took "heavy-duty" very seriously.',
+      'The Tan Beng Swee Clock Tower has four clock faces in Roman numerals—so wherever you stand in Dutch Square, time is watching you from four directions at once.',
+      'Before becoming a museum under PERZIM, The Stadthuys wore many hats—from Dutch official residence to British-era offices and the Malacca Free School. Talk about a career pivot.'
+    ];
+
+    let banterIdx = 0;
+    function cycleBanter() {
+      banterIdx = (banterIdx + 1) % BANTER_QUIPS.length;
+      const el = document.getElementById('banterText');
+      if (el) el.textContent = BANTER_QUIPS[banterIdx];
+    }
+  </script>
 </body>
 </html>
