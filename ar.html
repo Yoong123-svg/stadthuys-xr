@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Stadthuys XR — 3D Exterior, Inside View & WebAR</title>
+  <title>The Stadthuys & Dutch Square XR — 7-Point Interactive Heritage & WebAR</title>
 
   <!-- Editorial Heritage Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -381,11 +381,11 @@
     .quiz-step-label {
       font-size: 11px; font-style: italic; color: #d6cbb8; margin-bottom: 5px;
     }
-    .quiz-nodes { display: flex; align-items: center; }
+    .quiz-nodes { display: flex; align-items: center; flex-wrap: wrap; }
     .q-node {
-      width: 24px; height: 24px; border-radius: 50%;
+      width: 22px; height: 22px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700;
+      font-size: 10.5px; font-weight: 700;
       background: #221d28; border: 1.5px solid #6b5d47; color: #9c8f7a;
       transition: all 0.25s ease;
     }
@@ -399,7 +399,7 @@
       background: #2f5e46; border-color: #6ee7b7; color: #ecfdf5;
     }
     .q-node-line {
-      width: 15px; height: 2px; border-top: 1.5px dashed #6b5d47;
+      width: 10px; height: 2px; border-top: 1.5px dashed #6b5d47;
     }
     .q-node-line.done { border-top: 1.5px solid #c9a24b; }
 
@@ -573,7 +573,7 @@
     <div class="reticle-frame" id="reticleBox">
       <div class="scan-laser" id="scanLaser"></div>
     </div>
-    <div class="scan-hint" id="scanHint">Align The Stadthuys within the frame...</div>
+    <div class="scan-hint" id="scanHint">Align Dutch Square within the frame...</div>
     <div class="scan-actions" id="scanActions">
       <button class="action-pill" id="bgToggleBtn" onclick="toggleCameraBackdrop()">🎥 Camera BG: ON</button>
       <button class="action-pill" onclick="resetScanner()">↻ Scan Again</button>
@@ -592,9 +592,9 @@
       camera-controls
       touch-action="none"
       auto-rotate
-      auto-rotate-delay="1800"
-      rotation-per-second="12deg"
-      interpolation-decay="95"
+      auto-rotate-delay="2200"
+      rotation-per-second="10deg"
+      interpolation-decay="120"
       min-camera-orbit="auto auto 0.05m"
       min-field-of-view="12deg"
       environment-image="neutral"
@@ -602,34 +602,55 @@
       shadow-softness="0.85"
       exposure="1.05"
       camera-orbit="-25deg 72deg auto"
-      alt="3D Architectural Reconstruction of The Stadthuys & Dutch Square Melaka">
+      alt="3D Architectural Reconstruction of Christ Church, Clock Tower & The Stadthuys in Melaka">
 
-      <!-- Pin 1: Left Wing -->
-      <button class="hotspot-pin" id="hs-facade" slot="hotspot-facade"
-        data-position="-4m 2m 2m" data-normal="0m 0m 1m"
+      <!-- Pin 1: Christ Church (Left Building) -->
+      <button class="hotspot-pin" id="hs-pin1" slot="hotspot-pin1"
+        data-position="-4.5m 3.5m 1.5m" data-normal="0m 0m 1m"
         onclick="selectHotspot(0)">
-        <span class="hotspot-num">1</span> Left Wing
+        <span class="hotspot-num">1</span> Christ Church (1753)
       </button>
 
-      <!-- Pin 2: Center Entrance -->
-      <button class="hotspot-pin" id="hs-staircase" slot="hotspot-staircase"
-        data-position="0m 0.5m 2.5m" data-normal="0m 0m 1m"
+      <!-- Pin 2: Church Timber & Granite -->
+      <button class="hotspot-pin" id="hs-pin2" slot="hotspot-pin2"
+        data-position="-5.2m 1.2m 1.2m" data-normal="0m 0m 1m"
         onclick="selectHotspot(1)">
-        <span class="hotspot-num">2</span> Entrance Hall
+        <span class="hotspot-num">2</span> Timber &amp; Granite
       </button>
 
-      <!-- Pin 3: Right Wing -->
-      <button class="hotspot-pin" id="hs-windows" slot="hotspot-windows"
-        data-position="4m 2.5m 2m" data-normal="0m 0m 1m"
+      <!-- Pin 3: 1911 Red Finish & UNESCO Square -->
+      <button class="hotspot-pin" id="hs-pin3" slot="hotspot-pin3"
+        data-position="-3.2m 2.4m 1.8m" data-normal="0m 0m 1m"
         onclick="selectHotspot(2)">
-        <span class="hotspot-num">3</span> East Gallery
+        <span class="hotspot-num">3</span> 1911 Red Finish
       </button>
 
-      <!-- Pin 4: Upper Level -->
-      <button class="hotspot-pin" id="hs-roof" slot="hotspot-roof"
-        data-position="2m 5m 0m" data-normal="0m 1m 0m"
+      <!-- Pin 4: Tan Beng Swee Clock Tower (Center) -->
+      <button class="hotspot-pin" id="hs-pin4" slot="hotspot-pin4"
+        data-position="-0.8m 3.2m 1.2m" data-normal="0m 0m 1m"
         onclick="selectHotspot(3)">
-        <span class="hotspot-num">4</span> Upper Hall
+        <span class="hotspot-num">4</span> Clock Tower (1886)
+      </button>
+
+      <!-- Pin 5: Four-Face Clock & Height -->
+      <button class="hotspot-pin" id="hs-pin5" slot="hotspot-pin5"
+        data-position="-0.8m 1.6m 1.4m" data-normal="0m 0m 1m"
+        onclick="selectHotspot(4)">
+        <span class="hotspot-num">5</span> Four-Face Dial
+      </button>
+
+      <!-- Pin 6: The Stadthuys Origins & Eras (Right Building) -->
+      <button class="hotspot-pin" id="hs-pin6" slot="hotspot-pin6"
+        data-position="3.5m 2.2m 1.2m" data-normal="0m 0m 1m"
+        onclick="selectHotspot(5)">
+        <span class="hotspot-num">6</span> Stadthuys Eras
+      </button>
+
+      <!-- Pin 7: Stadthuys Museum Galleries -->
+      <button class="hotspot-pin" id="hs-pin7" slot="hotspot-pin7"
+        data-position="5.5m 2.6m 1.2m" data-normal="0m 0m 1m"
+        onclick="selectHotspot(6)">
+        <span class="hotspot-num">7</span> Museum Galleries
       </button>
 
     </model-viewer>
@@ -642,17 +663,17 @@
   <!-- Museum Curator Information Card -->
   <section class="info-card" id="infoCard">
     <div class="info-header">
-      <div class="info-badge" id="eraBadge">1911–Present • Red Square Heritage</div>
+      <div class="info-badge" id="eraBadge">1911–Present • Dutch Square Heritage</div>
       <div class="card-controls">
         <button class="mini-ctrl-btn" id="audioGuideBtn" onclick="toggleAudioGuide()">🔊 Audio</button>
-        <button class="mini-ctrl-btn" title="Previous Room" onclick="stepHotspot(-1)">‹</button>
-        <button class="mini-ctrl-btn" title="Next Room" onclick="stepHotspot(1)">›</button>
+        <button class="mini-ctrl-btn" title="Previous Point" onclick="stepHotspot(-1)">‹</button>
+        <button class="mini-ctrl-btn" title="Next Point" onclick="stepHotspot(1)">›</button>
         <button class="mini-ctrl-btn exit-interior" id="resetInfoBtn" style="display:none;" onclick="exitInteriorView()">↩ Exit Inside</button>
       </div>
     </div>
-    <h2 class="info-title" id="eraTitle">The Stadthuys &amp; Dutch Square (Red Finish Since 1911)</h2>
+    <h2 class="info-title" id="eraTitle">Dutch Square — Christ Church, Clock Tower &amp; The Stadthuys</h2>
     <p class="info-desc" id="eraDesc">
-      Originally white-plastered in the Dutch era and painted red in 1911. Tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz" to take The Stadthuys Heritage Challenge.
+      Explore 7 historical and architectural points across Melaka's Dutch Square. Tap pins 1–7 to focus the camera and listen to the audio guide, switch eras below, or tap "4. Quiz".
     </p>
   </section>
 
@@ -663,7 +684,7 @@
     <button class="era-btn active" onclick="setEra('present', this)">1911+ Red</button>
   </footer>
 
-  <!-- THE STADTHUYS HERITAGE CHALLENGE MODAL -->
+  <!-- THE STADTHUYS & DUTCH SQUARE HERITAGE CHALLENGE MODAL -->
   <div class="quiz-modal-backdrop" id="quizModalBackdrop" onclick="if(event.target===this) closeHistoricalQuiz()">
     <div class="heritage-quiz-frame">
       <!-- Architectural Building Crest SVG -->
@@ -683,7 +704,7 @@
       <!-- Crimson & Gold Header Banner -->
       <div class="quiz-banner">
         <div class="quiz-banner-title">HISTORICAL KNOWLEDGE QUIZ</div>
-        <div class="quiz-banner-sub">THE STADTHUYS HERITAGE CHALLENGE</div>
+        <div class="quiz-banner-sub">DUTCH SQUARE 7-POINT CHALLENGE</div>
         <button class="quiz-close-circle" onclick="closeHistoricalQuiz()" title="Close Challenge">✕</button>
       </div>
 
@@ -710,48 +731,81 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const originalMaterials = new Map();
 
+    // 7 Historical & Architectural Points Across the 3 Buildings + Camera Focus
     const HOTSPOTS = [
       {
-        key: 'facade',
-        badge: 'Room 01 / 04 • Left Wing',
-        title: 'Dutch Governor’s Council Chamber',
-        desc: 'West Wing interior: thick lime-plastered brick walls insulate the council hall where Dutch VOC officials held administrative assemblies in the 17th century.'
+        key: 'pin1',
+        badge: 'Point 01 / 07 • Christ Church (Left)',
+        title: 'Christ Church — Oldest Functioning Protestant Church (1753)',
+        desc: 'Built during Dutch rule and completed in 1753, Christ Church is the oldest functioning Protestant church in Malaysia and a centerpiece of Melaka\'s UNESCO World Heritage zone.',
+        orbit: '-38deg 70deg 48%',
+        targetOffset: [-0.28, 0.08, -0.05]
       },
       {
-        key: 'staircase',
-        badge: 'Room 02 / 04 • Central Foyer',
-        title: 'Grand Ceremonial Staircase & Reception Hall',
-        desc: 'Main entrance interior: heavy timber beams and wide hardwood floorboards connect the twin exterior staircase to the central reception gallery.'
+        key: 'pin2',
+        badge: 'Point 02 / 07 • Christ Church Craftsmanship',
+        title: 'Single-Tree Timber Beams & Ship-Ballast Granite',
+        desc: 'Christ Church\'s 40-foot ceiling is spanned by heavy wooden beams each carved from a single tree, while its floor incorporates granite blocks originally brought as ballast on merchant ships.',
+        orbit: '-20deg 76deg 42%',
+        targetOffset: [-0.30, -0.04, 0.02]
       },
       {
-        key: 'windows',
-        badge: 'Room 03 / 04 • East Wing',
-        title: 'Louvered Gallery & Ethnography Rooms',
-        desc: 'East Wing interior: tall teakwood louvered shutters filter tropical daylight across the inner corridors while drawing cool sea breezes through the rooms.'
+        key: 'pin3',
+        badge: 'Point 03 / 07 • 1911 Red Finish',
+        title: 'From White Lime Plaster to Iconic Melaka Red (1911)',
+        desc: 'Originally painted white during earlier colonial periods, Christ Church and the neighboring Stadthuys were painted red in 1911—creating the signature red look of Dutch Square.',
+        orbit: '-32deg 72deg 55%',
+        targetOffset: [-0.18, 0.02, 0.0]
       },
       {
-        key: 'roof',
-        badge: 'Room 04 / 04 • Upper Level',
-        title: 'Upper Timber Hall & Clay-Tile Roof Structure',
-        desc: 'Upper level interior: supported by massive tropical hardwood joists and steep pitched rafters built to withstand Malacca’s monsoon storms.'
+        key: 'pin4',
+        badge: 'Point 04 / 07 • Clock Tower (Center)',
+        title: 'Tan Beng Swee Clock Tower — Tribute Built in 1886',
+        desc: 'Erected in 1886 by philanthropist Tan Jiak Kim in memory of his late father, Tan Beng Swee, this tower reflects the lasting contributions of Melaka\'s Chinese community.',
+        orbit: '-15deg 74deg 44%',
+        targetOffset: [-0.04, 0.04, -0.04]
+      },
+      {
+        key: 'pin5',
+        badge: 'Point 05 / 07 • Clock Tower Architecture',
+        title: 'Four-Face Roman Numeral Dial & 50-Foot Profile',
+        desc: 'Standing roughly 50 feet tall between the flanking buildings, the Clock Tower features a four-face dial with Roman numerals that has long served as a visual landmark in Dutch Square.',
+        orbit: '10deg 72deg 40%',
+        targetOffset: [-0.04, 0.02, -0.04]
+      },
+      {
+        key: 'pin6',
+        badge: 'Point 06 / 07 • The Stadthuys (Right)',
+        title: 'The Stadthuys — Dutch & British Era Landmark',
+        desc: 'Associated with the Dutch administration starting in the 17th century and later used under British rule, The Stadthuys is preserved today under PERZIM as one of Melaka\'s signature historic buildings.',
+        orbit: '22deg 72deg 48%',
+        targetOffset: [0.22, 0.0, 0.0]
+      },
+      {
+        key: 'pin7',
+        badge: 'Point 07 / 07 • Stadthuys Museums',
+        title: 'History, Ethnography & Heritage Exhibitions',
+        desc: 'Today The Stadthuys complex supports museum galleries—including the History and Ethnography Museum—preserving artifacts, traditions, and stories from Melaka\'s maritime trade era.',
+        orbit: '34deg 70deg 45%',
+        targetOffset: [0.28, 0.02, 0.0]
       }
     ];
 
     const ERA_DATA = {
       '1650': {
         badge: '1650 • Early Dutch Era (White Lime Plaster)',
-        title: 'White Lime-Plastered Dutch Residence',
-        desc: 'Built starting in 1650 with a white lime-plastered finish before the buildings were repainted red in 1911. Tap "2. Inside View" or pins 1–4 to inspect inside.'
+        title: 'White Lime-Plastered Dutch Heritage',
+        desc: 'Dutch-era structures in Melaka originally featured white lime-plastered exteriors before the 1911 red repainting. Tap pins 1–7 to zoom into each landmark or tap "2. Inside View".'
       },
       '1820': {
-        badge: '1820s • British Administration Era',
-        title: 'Pre-1911 British Colonial Period',
-        desc: 'During British administration (before the 1911 red repainting), the complex housed government offices and the Malacca Free School. Tap "2. Inside View" or pins 1–4 to inspect inside.'
+        badge: '1820s • British & Chinese Heritage Era',
+        title: 'Colonial Transitions & The 1886 Clock Tower',
+        desc: 'During British administration and the late 19th century—marked by the 1886 Tan Beng Swee Clock Tower—Dutch Square evolved across multiple cultural eras before its 1911 red finish.'
       },
       'present': {
-        badge: '1911–Present • Red Square Heritage',
-        title: 'The Stadthuys & Dutch Square (Red Finish Since 1911)',
-        desc: 'Painted red in 1911 alongside Christ Church and preserved today under PERZIM. Tap "2. Inside View" or pins 1–4 for cutaway rooms, or tap "4. Quiz".'
+        badge: '1911–Present • UNESCO Red Square',
+        title: 'Dutch Square — Christ Church, Clock Tower & The Stadthuys',
+        desc: 'Painted red in 1911 and preserved within Melaka\'s UNESCO World Heritage zone. Tap pins 1–7 for camera focus and audio guide, or tap "4. Quiz".'
       }
     };
 
@@ -886,6 +940,8 @@
           name.includes('window') ||
           name.includes('roof') ||
           name.includes('tile') ||
+          name.includes('trim') ||
+          name.includes('iron') ||
           name.includes('gold');
 
         const isOuterShell = !isNonWall;
@@ -937,7 +993,8 @@
       if (document.getElementById('btnScan').classList.contains('active')) {
         switchMode('3d');
       }
-      selectHotspot(1);
+      selectHotspot(5);
+      activateInteriorCutaway();
     }
 
     function exitInteriorView() {
@@ -970,7 +1027,26 @@
       if (mv) {
         mv.cameraTarget = 'auto auto auto';
         mv.cameraOrbit = '-25deg 72deg auto';
+        mv.setAttribute('auto-rotate', '');
         syncModelViewerFraming();
+      }
+    }
+
+    function focusCameraOnPoint(info) {
+      if (!mv || !info) return;
+      mv.removeAttribute('auto-rotate');
+
+      if (info.orbit) {
+        mv.cameraOrbit = info.orbit;
+      }
+
+      if (info.targetOffset && mv.getBoundingBoxCenter && mv.getDimensions) {
+        const center = mv.getBoundingBoxCenter();
+        const dim = mv.getDimensions();
+        const tx = center.x + info.targetOffset[0] * dim.x;
+        const ty = center.y + info.targetOffset[1] * dim.y;
+        const tz = center.z + info.targetOffset[2] * dim.z;
+        mv.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${tz.toFixed(3)}m`;
       }
     }
 
@@ -980,29 +1056,54 @@
       const dim = mv.getDimensions();
 
       const spots = [
+        // 1. Christ Church (Left building upper/front)
         {
-          id: 'hs-facade',
-          name: 'hotspot-facade',
-          pos: `${(center.x - dim.x * 0.25).toFixed(3)}m ${(center.y + dim.y * 0.05).toFixed(3)}m ${(center.z + dim.z * 0.20).toFixed(3)}m`,
+          id: 'hs-pin1',
+          name: 'hotspot-pin1',
+          pos: `${(center.x - dim.x * 0.30).toFixed(3)}m ${(center.y + dim.y * 0.14).toFixed(3)}m ${(center.z + dim.z * 0.14).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
+        // 2. Church Timber & Granite (Left building lower/mid)
         {
-          id: 'hs-staircase',
-          name: 'hotspot-staircase',
-          pos: `${(center.x + dim.x * 0.05).toFixed(3)}m ${(center.y - dim.y * 0.15).toFixed(3)}m ${(center.z + dim.z * 0.25).toFixed(3)}m`,
+          id: 'hs-pin2',
+          name: 'hotspot-pin2',
+          pos: `${(center.x - dim.x * 0.36).toFixed(3)}m ${(center.y - dim.y * 0.12).toFixed(3)}m ${(center.z + dim.z * 0.16).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
+        // 3. 1911 Red Finish (Between left wing and center tower)
         {
-          id: 'hs-windows',
-          name: 'hotspot-windows',
-          pos: `${(center.x + dim.x * 0.25).toFixed(3)}m ${(center.y + dim.y * 0.08).toFixed(3)}m ${(center.z + dim.z * 0.20).toFixed(3)}m`,
+          id: 'hs-pin3',
+          name: 'hotspot-pin3',
+          pos: `${(center.x - dim.x * 0.18).toFixed(3)}m ${(center.y + dim.y * 0.02).toFixed(3)}m ${(center.z + dim.z * 0.18).toFixed(3)}m`,
           normal: '0m 0m 1m'
         },
+        // 4. Tan Beng Swee Clock Tower (Center tower upper)
         {
-          id: 'hs-roof',
-          name: 'hotspot-roof',
-          pos: `${(center.x + dim.x * 0.12).toFixed(3)}m ${(center.y + dim.y * 0.35).toFixed(3)}m ${center.z.toFixed(3)}m`,
-          normal: '0m 1m 0m'
+          id: 'hs-pin4',
+          name: 'hotspot-pin4',
+          pos: `${(center.x - dim.x * 0.04).toFixed(3)}m ${(center.y + dim.y * 0.16).toFixed(3)}m ${(center.z + dim.z * 0.16).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        // 5. Four-Face Dial (Center tower mid)
+        {
+          id: 'hs-pin5',
+          name: 'hotspot-pin5',
+          pos: `${(center.x - dim.x * 0.04).toFixed(3)}m ${(center.y - dim.y * 0.06).toFixed(3)}m ${(center.z + dim.z * 0.20).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        // 6. Stadthuys Eras (Right building front-left)
+        {
+          id: 'hs-pin6',
+          name: 'hotspot-pin6',
+          pos: `${(center.x + dim.x * 0.16).toFixed(3)}m ${(center.y - dim.y * 0.04).toFixed(3)}m ${(center.z + dim.z * 0.16).toFixed(3)}m`,
+          normal: '0m 0m 1m'
+        },
+        // 7. Museum Galleries (Right building upper/right)
+        {
+          id: 'hs-pin7',
+          name: 'hotspot-pin7',
+          pos: `${(center.x + dim.x * 0.34).toFixed(3)}m ${(center.y + dim.y * 0.06).toFixed(3)}m ${(center.z + dim.z * 0.14).toFixed(3)}m`,
+          normal: '0m 0m 1m'
         }
       ];
 
@@ -1029,7 +1130,7 @@
       document.getElementById('eraTitle').textContent = info.title;
       document.getElementById('eraDesc').textContent = info.desc;
 
-      activateInteriorCutaway();
+      focusCameraOnPoint(info);
     }
 
     function stepHotspot(delta) {
@@ -1072,7 +1173,7 @@
       const params = new URLSearchParams(window.location.search);
       const pinParam = params.get('pin');
       if (pinParam !== null && !isNaN(parseInt(pinParam, 10))) {
-        const pinIdx = Math.max(0, Math.min(3, parseInt(pinParam, 10)));
+        const pinIdx = Math.max(0, Math.min(HOTSPOTS.length - 1, parseInt(pinParam, 10)));
         setTimeout(() => selectHotspot(pinIdx), 250);
       }
     });
@@ -1158,7 +1259,7 @@
           video.style.display = 'none';
         }
 
-        hint.textContent = 'Align The Stadthuys (any angle) inside the frame...';
+        hint.textContent = 'Align Dutch Square (any angle) inside the frame...';
         mindarDiv.classList.remove('hidden');
         mindarDiv.innerHTML = `
           <a-scene
@@ -1179,7 +1280,7 @@
           document.querySelectorAll('.angle-target').forEach(el => {
             el.addEventListener('targetFound', () => {
               if (!isLockedOn) {
-                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) or 4. Quiz');
+                onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–7) or 4. Quiz');
               }
             });
           });
@@ -1187,7 +1288,7 @@
 
       } else {
         usingMindAR = false;
-        hint.textContent = 'Align The Stadthuys within the frame...';
+        hint.textContent = 'Align Dutch Square within the frame...';
         await startLiveWebcamBackdrop();
         clearInterval(scanInterval);
         scanInterval = setInterval(detectCrimsonRed, 150);
@@ -1220,7 +1321,7 @@
         redFrames++;
         document.getElementById('scanHint').textContent = `Analyzing architectural target... ${Math.min(100, redFrames * 25)}%`;
         if (redFrames >= 4) {
-          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–4) or 4. Quiz');
+          onScanSuccess('✓ Heritage Landmark Verified — Tap Pins (1–7) or 4. Quiz');
         }
       } else {
         redFrames = Math.max(0, redFrames - 1);
@@ -1301,62 +1402,84 @@
       exitInteriorView();
     }
 
-    /* THE STADTHUYS HERITAGE CHALLENGE (100 Pts per Question) */
+    /* DUTCH SQUARE 7-POINT HERITAGE CHALLENGE (100 Pts per Question) */
     const QUIZ_QUESTIONS = [
       {
-        q: '1. DURING WHICH PERIOD WAS THE STADTHUYS ORIGINALLY BUILT?',
-        hint: 'Curator Clue: The word "Stadthuys" means "City Hall" or state building in Dutch.',
+        q: '1. WHEN WAS CHRIST CHURCH IN MELAKA COMPLETED BY THE DUTCH?',
+        hint: 'Point 1 Clue: It is the oldest functioning Protestant church in Malaysia, completed in the mid-18th century.',
         options: [
-          { icon: '🕰️', seal: 'UK', label: 'A. British Colonial Period' },
-          { icon: '⛵', seal: 'VOC', label: 'B. Dutch Colonial Period' },
-          { icon: '🏛️', seal: 'MOD', label: 'C. Modern Period' }
-        ],
-        answer: 1,
-        explanation: 'The Stadthuys was built starting in 1650 during the Dutch colonial period as the official residence of the Dutch Governor and Deputy Governor.'
-      },
-      {
-        q: '2. WHAT WAS THE ORIGINAL EXTERIOR FINISH OF THE STADTHUYS AND CHRIST CHURCH?',
-        hint: 'Curator Clue: Both landmarks were originally white before being painted red in 1911.',
-        options: [
-          { icon: '🧱', seal: 'WHT', label: 'A. White lime-plastered finish' },
-          { icon: '🎨', seal: '1911', label: 'B. Painted red from day one' },
-          { icon: '🪟', seal: 'GLS', label: 'C. Exposed glass and steel panels' }
+          { icon: '⛪', seal: '1753', label: 'A. 1753' },
+          { icon: '⛵', seal: '1641', label: 'B. 1641' },
+          { icon: '🏛️', seal: '1957', label: 'C. 1957' }
         ],
         answer: 0,
-        explanation: 'Originally white-plastered, both The Stadthuys and Christ Church were painted red in 1911.'
+        explanation: 'Christ Church was completed in 1753 during the Dutch colonial era and remains the oldest functioning Protestant church in Malaysia.'
       },
       {
-        q: '3. HOW WAS THE STADTHUYS REPURPOSED DURING THE BRITISH COLONIAL PERIOD?',
-        hint: 'Curator Clue: During British rule, it housed government offices and hosted the Malacca Free School.',
+        q: '2. WHAT MATERIAL FORMS CHRIST CHURCH\'S FLOOR AND SINGLE-TREE CEILING BEAMS?',
+        hint: 'Point 2 Clue: Look to ship ballast and heavy tropical timber.',
         options: [
-          { icon: '⚓', seal: 'SEA', label: 'A. A maritime lighthouse and naval dock' },
-          { icon: '📜', seal: '1826', label: 'B. Administrative offices and the Malacca Free School' },
-          { icon: '👑', seal: 'RYL', label: 'C. A royal palace for visiting monarchs' }
-        ],
-        answer: 1,
-        explanation: 'Under British administration, the building served for government offices and hosted the Malacca Free School (opened December 7, 1826).'
-      },
-      {
-        q: '4. WHICH ARCHITECTURAL FEATURE VENTILATES THE EAST GALLERY CORRIDORS NATURALLY?',
-        hint: 'Curator Clue: Check Hotspot Pin #3 (East Gallery) — tall wooden shutters filter sunlight and catch sea breezes.',
-        options: [
-          { icon: '💧', seal: 'AQD', label: 'A. Underground stone aqueducts' },
-          { icon: '🪟', seal: 'TEAK', label: 'B. Tall tropical teakwood louvered shutters' },
-          { icon: '☀️', seal: 'SKY', label: 'C. Motorized rooftop skylights' }
-        ],
-        answer: 1,
-        explanation: 'Tall teakwood louvered shutters filter tropical daylight across the East Wing while drawing cool sea breezes through the interior.'
-      },
-      {
-        q: '5. WHICH ORGANIZATION CURRENTLY PRESERVES THE STADTHUYS AS A HERITAGE MUSEUM?',
-        hint: 'Curator Clue: This Melaka state museum corporation manages the History and Ethnography Museum.',
-        options: [
-          { icon: '🏛️', seal: 'MLK', label: 'A. Melaka Museum Corporation (PERZIM)' },
-          { icon: '⛵', seal: 'VOC', label: 'B. Dutch East India Company (VOC)' },
-          { icon: '🛡️', seal: 'STR', label: 'C. British Straits Settlements Board' }
+          { icon: '🧱', seal: 'GRN', label: 'A. Ship-ballast granite blocks & single-tree timber beams' },
+          { icon: '🪟', seal: 'GLS', label: 'B. Reinforced glass panels & steel trusses' },
+          { icon: '🪨', seal: 'MRB', label: 'C. Imported Carrara marble & aluminum' }
         ],
         answer: 0,
-        explanation: 'The Stadthuys is preserved under PERZIM as part of Melaka’s UNESCO World Heritage zone.'
+        explanation: 'Christ Church features heavy single-tree timber ceiling beams and floors paved with granite blocks used as merchant-ship ballast.'
+      },
+      {
+        q: '3. IN WHICH YEAR WERE CHRIST CHURCH AND THE NEIGHBORING STADTHUYS PAINTED RED?',
+        hint: 'Point 3 Clue: Before this repainting, their exterior finish was white.',
+        options: [
+          { icon: '🎨', seal: '1911', label: 'A. 1911' },
+          { icon: '⚓', seal: '1700', label: 'B. 1700' },
+          { icon: '🏰', seal: '1511', label: 'C. 1511' }
+        ],
+        answer: 0,
+        explanation: 'Originally painted white, Christ Church and The Stadthuys were painted red in 1911, establishing Dutch Square\'s signature color.'
+      },
+      {
+        q: '4. WHO BUILT THE TAN BENG SWEE CLOCK TOWER IN 1886 AND IN WHOSE MEMORY?',
+        hint: 'Point 4 Clue: Built by Tan Jiak Kim in memory of his late father.',
+        options: [
+          { icon: '🕰️', seal: 'TBS', label: 'A. Tan Jiak Kim in memory of his father, Tan Beng Swee' },
+          { icon: '⛵', seal: 'VOC', label: 'B. The Dutch East India Company governor' },
+          { icon: '👑', seal: 'UK', label: 'C. Queen Victoria in 1886' }
+        ],
+        answer: 0,
+        explanation: 'Built in 1886 by Tan Jiak Kim in honor of his late father Tan Beng Swee, the clock tower highlights Chinese heritage in Dutch Square.'
+      },
+      {
+        q: '5. WHAT KEY ARCHITECTURAL FEATURES DEFINE THE MELAKA CLOCK TOWER?',
+        hint: 'Point 5 Clue: Check its height (~50 feet) and clock faces.',
+        options: [
+          { icon: '⏱️', seal: '50FT', label: 'A. About 50 feet tall with a four-face Roman-numeral clock' },
+          { icon: '🗼', seal: '120M', label: 'B. A 120-meter steel observation spire' },
+          { icon: '🌊', seal: '潮', label: 'C. A tide-powered waterwheel bell' }
+        ],
+        answer: 0,
+        explanation: 'The clock tower stands roughly 50 feet tall and features a four-face clock with Roman numerals in Dutch Square.'
+      },
+      {
+        q: '6. WHICH ORGANIZATION PRESERVES THE STADTHUYS AS A HERITAGE LANDMARK TODAY?',
+        hint: 'Point 6 Clue: Melaka\'s state museum corporation.',
+        options: [
+          { icon: '🏛️', seal: 'PRZ', label: 'A. Melaka Museum Corporation (PERZIM)' },
+          { icon: '🚢', seal: 'MAR', label: 'B. Malaysian Maritime Port Authority' },
+          { icon: '🏦', seal: 'BNK', label: 'C. Straits Settlement Central Bank' }
+        ],
+        answer: 0,
+        explanation: 'The Stadthuys is preserved under PERZIM as a key landmark within Melaka\'s UNESCO World Heritage zone.'
+      },
+      {
+        q: '7. WHICH MUSEUM EXHIBITIONS ARE ASSOCIATED WITH THE STADTHUYS COMPLEX?',
+        hint: 'Point 7 Clue: It highlights history and cultural traditions.',
+        options: [
+          { icon: '📜', seal: 'MUS', label: 'A. History and Ethnography Museum exhibitions' },
+          { icon: '🚀', seal: 'SPC', label: 'B. Aerospace & Rocketry Museum' },
+          { icon: '🏎️', seal: 'F1', label: 'C. Motorsport & Formula Heritage Hall' }
+        ],
+        answer: 0,
+        explanation: 'The Stadthuys complex hosts museum exhibitions including the History and Ethnography Museum, showcasing Melaka\'s heritage.'
       }
     ];
 
@@ -1415,14 +1538,14 @@
         body.innerHTML = `
           <div class="quiz-card-panel" style="text-align:center; padding: 16px 12px;">
             <div style="font-size:38px; margin-bottom:8px;">🏆</div>
-            <h3 class="quiz-question-text" style="font-size:17px; margin-bottom:6px;">HERITAGE CHALLENGE COMPLETED!</h3>
+            <h3 class="quiz-question-text" style="font-size:17px; margin-bottom:6px;">7-POINT CHALLENGE COMPLETED!</h3>
             <p style="font-size:14px; color:#f2ce6b; font-weight:800; margin-bottom:10px;">
               Final Score: ${totalPts} / ${maxPts} Pts (${quizScore} of ${QUIZ_QUESTIONS.length} Correct)
             </p>
             <p style="font-size:12px; color:#d6cbb8; line-height:1.55; margin-bottom:16px;">
-              ${quizScore >= 4
-                ? 'Outstanding achievement! You have mastered the Dutch, British, and UNESCO heritage story of The Stadthuys.'
-                : 'Well played! Switch to 2. Inside View or toggle the 1650/1820s/1911+ timeline below to inspect more details.'}
+              ${quizScore >= 5
+                ? 'Outstanding achievement! You have explored the full 7-point heritage story of Dutch Square.'
+                : 'Well played! Tap pins 1–7 or switch the 1650/1820s/1911+ timeline below to inspect each landmark.'}
             </p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
               <button class="quiz-hint-btn" onclick="openHistoricalQuiz()">↻ Play Again</button>
